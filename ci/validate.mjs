@@ -82,7 +82,7 @@ export function validateEpisode(file) {
     for (const s of sh.sfx ?? []) if (!CAT.sfx.includes(s.name)) errors.push(`${at}: sound "${s.name}" is not one of ${CAT.sfx.join(', ')}`);
     if (sh.door && !['vault', 'outside'].includes(sh.set)) errors.push(`${at}: "door" only works in the vault and outside`);
   });
-  if (shots[0]?.say && !/^in this town/i.test(shots[0].say)) warnings.push('the first line usually starts with "In this town"');
+  if (shots[0]?.say && !/^(in this (town|world)|if )/i.test(shots[0].say)) warnings.push('the first line should be the title read aloud: "In this town, ..." or "If ..., ... or ..."');
   if (secs < 25 || secs > 170) errors.push(`about ${Math.round(secs)} s of narration (${words} words): keep it between 25 and 170 s`);
   else if (secs > 150) warnings.push(`about ${Math.round(secs)} s: Shorts over 2.5 minutes lose viewers`);
   return { errors, warnings, ep, seconds: secs };
