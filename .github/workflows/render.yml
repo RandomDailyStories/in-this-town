@@ -1,0 +1,174 @@
+# Renders episodes in the cloud with many machines at once, and keeps the videos for 7 days
+# (Actions tab > this run > Artifacts > videos). It never posts anything.
+#   plan:   checks the episodes, makes each voice and sound track once, splits the frames into pieces
+#   frames: one machine per piece draws its frames (three.js in headless Chrome, no GPU needed)
+#   join:   glues the pieces and adds the sound
+name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: Episode files separated by spaces, or "ready" for every ready, unpublished one
+        default: episodes/test-the-big-door.json
+      chunk_seconds:
+        description: Seconds of video per machine
+        default: '8'
+  workflow_call:
+    inputs:
+      episodes:
+        type: string
+        required: true
+      chunk_seconds:
+        type: string
+        default: '8'
+    outputs:
+      ids:
+        description: The episodes that were rendered (JSON list)
+        value: ${{ jobs.plan.outputs.ids }}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      ids: ${{ steps.plan.outputs.ids }}
+      pieces: ${{ steps.plan.outputs.pieces }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg (with rubberband for the voice pitch)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -hide_banner -filters | grep -q rubberband
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Keep the voice models between runs
+        uses: actions/cache@v4
+        with:
+          path: .models
+          key: voice-models-v1
+
+      - name: Install
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: npm ci --no-audit --no-fund
+
+      - name: Check the episodes, make the voices, split the work
+        id: plan
+        env:
+          EPISODES: ${{ inputs.episodes }}
+          CHUNK_SECONDS: ${{ inputs.chunk_seconds }}
+          FFMPEG_PATH: /usr/bin/ffmpeg
+          HF_CACHE_DIR: ${{ github.workspace }}/.models
+        run: |
+          if [ "$EPISODES" = "ready" ]; then node ci/plan.mjs --ready; else node ci/plan.mjs $EPISODES; fi
+
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.count != '0'
+        with:
+          name: prepared
+          path: work/
+          retention-days: 1
+
+  frames:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    name: frames ${{ matrix.piece.id }} ${{ matrix.piece.idx }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        piece: ${{ fromJSON(needs.plan.outputs.pieces) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the open-licence fonts
+        run: bash ci/get-fonts.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: npm ci --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared
+          path: work
+
+      - name: Draw the frames
+        env:
+          ID: ${{ matrix.piece.id }}
+          IDX: ${{ matrix.piece.idx }}
+          FROM: ${{ matrix.piece.from }}
+          TO: ${{ matrix.piece.to }}
+          X264_PRESET: fast
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node renderer/render.mjs --timeline "work/$ID/timeline.json" --frames "$FROM-$TO" --out "segs/$ID/seg-$IDX.mp4"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.piece.id }}-${{ matrix.piece.idx }}
+          path: segs/
+          retention-days: 1
+
+  join:
+    needs: [plan, frames]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: npm ci --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared
+          path: work
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: seg-*
+          path: work
+          merge-multiple: true
+
+      - name: Glue the pieces and add the sound
+        env:
+          IDS: ${{ needs.plan.outputs.ids }}
+        run: |
+          for id in $(echo "$IDS" | jq -r '.[]'); do
+            node renderer/render.mjs --join "work/$id" --out "out/$id.mp4"
+            test "$(stat -c %s "out/$id.mp4")" -gt 300000
+            echo "- $id: $(du -h "out/$id.mp4" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Keep the videos for 7 days (Actions tab > this run > Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos
+          path: out/
+          retention-days: 7

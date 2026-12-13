@@ -1,0 +1,877 @@
+{
+ "id": "test-the-big-door",
+ "status": "test",
+ "title": "In this town, nobody has ever been outside",
+ "description": "In this town, nobody has ever been outside. Then a green leaf fell out of the air vent.",
+ "hashtags": "#inthistown #story #animation #shorts",
+ "_note": "Test of the renderer, never published (status test). Same kind of shots and pacing as the trending In this town reels, our own story and words.",
+ "seed": 7,
+ "music": {
+  "style": "piano",
+  "bpm": 76,
+  "gain": 0.7,
+  "prog": [
+   [ 57, 60, 64, 69
+   ],
+   [ 53, 57, 60, 65
+   ],
+   [ 50, 53, 57, 62
+   ],
+   [ 52, 56, 59, 64
+   ]
+  ]
+ },
+ "cast": {
+  "hero": {
+   "skin": "#F1C27D",
+   "hair": "messy",
+   "hairColor": "#3B2416",
+   "shirt": "#E8743B",
+   "logo": "hoodie",
+   "logoColor": "#ffffff",
+   "pants": "#2E3A59",
+   "shoes": "#f4f4f4"
+  },
+  "dad": {
+   "skin": "#E0AC69",
+   "hair": "short",
+   "hairColor": "#2B1B10",
+   "shirt": "#6C8EBF",
+   "logo": "pocket",
+   "pants": "#4a4a4a",
+   "shoes": "#222222",
+   "glasses": true,
+   "moustache": true
+  },
+  "teacher": {
+   "skin": "#C68642",
+   "hair": "bun",
+   "hairColor": "#1E1E1E",
+   "shirt": "#9B59B6",
+   "logo": "vest",
+   "logoColor": "#f4f1e6",
+   "pants": "#2C3E50",
+   "shoes": "#7a4a2a",
+   "glasses": true
+  }
+ },
+ "shots": [
+  {
+   "set": "shaft",
+   "say": "In this town, nobody has ever been outside.",
+   "camera": {
+    "from": [ 0, 198, 0.01
+    ],
+    "to": [ 0, 186, 0.01
+    ],
+    "look": [ 0, 0, 0
+    ],
+    "up": [ 0, 0, -1
+    ],
+    "roll": [ 0, 75
+    ],
+    "fov": 84,
+    "ease": "linear"
+   }
+  },
+  {
+   "set": "shaft",
+   "say": "We live underground.",
+   "camera": {
+    "from": [ 25, 128, 3
+    ],
+    "to": [ 25, 125, -5
+    ],
+    "look": [ -10, 104, 0
+    ],
+    "lookTo": [ -10, 100, -6
+    ],
+    "fov": 58
+   }
+  },
+  {
+   "set": "shaft",
+   "say": "Two hundred floors, one staircase, and one window.",
+   "camera": {
+    "from": [ 0, 104, 15
+    ],
+    "to": [ 0, 84, 15
+    ],
+    "look": [ 0, 82, 0
+    ],
+    "lookTo": [ 0, 60, 0
+    ],
+    "fov": 60,
+    "ease": "linear"
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "The window is in the cafeteria.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -3.8, 0, -8
+     ],
+     "face": -90,
+     "anim": "sitEat"
+    }
+   ],
+   "camera": {
+    "from": [ 9, 8, 15
+    ],
+    "to": [ 6, 7.5, 9
+    ],
+    "look": [ 0, 6.5, -16
+    ],
+    "lookTo": [ -1, 6.5, -16
+    ],
+    "fov": 62
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "It shows the outside. Grey sky. Dead trees. Nothing moves.",
+   "camera": {
+    "from": [ 3, 6.5, -5
+    ],
+    "to": [ 1.5, 6.8, -11.5
+    ],
+    "look": [ 0, 6.5, -60
+    ],
+    "fov": 55
+   }
+  },
+  {
+   "set": "shaft",
+   "say": "My dad's job is counting the stairs.",
+   "actors": [
+    {
+     "who": "dad",
+     "path": {
+      "stairs": [ 60, 60
+      ]
+     },
+     "anim": "clipboard",
+     "hold": "clipboard",
+     "expr": "neutral"
+    }
+   ],
+   "camera": {
+    "rel": "dad",
+    "from": [ 9, 8, 6
+    ],
+    "to": [ 7.5, 7, 4
+    ],
+    "look": [ 0, 3.8, 0
+    ],
+    "fov": 48,
+    "dof": {
+     "aperture": 0.0009
+    }
+   }
+  },
+  {
+   "set": "shaft",
+   "say": "Every morning. Still two thousand.",
+   "actors": [
+    {
+     "who": "dad",
+     "path": {
+      "stairs": [ 60, 60
+      ]
+     },
+     "anim": "clipboard",
+     "hold": "clipboard",
+     "expr": "neutral"
+    }
+   ],
+   "camera": {
+    "rel": "dad",
+    "from": [ 4.2, 4.6, 3.2
+    ],
+    "to": [ 3.8, 4.5, 2.6
+    ],
+    "look": [ 0, 4.2, 0.4
+    ],
+    "fov": 45,
+    "dof": {
+     "aperture": 0.0016
+    }
+   }
+  },
+  {
+   "set": "shaft",
+   "say": "He always looks relieved.",
+   "actors": [
+    {
+     "who": "dad",
+     "path": {
+      "stairs": [ 60, 60
+      ]
+     },
+     "anim": "idle",
+     "hold": "clipboard",
+     "expr": "neutral",
+     "exprs": [
+      [ 0.25, "happy"
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "rel": "dad",
+    "from": [ 3.4, 4.6, 3.6
+    ],
+    "to": [ 3, 4.5, 3
+    ],
+    "look": [ 0, 4.5, 0
+    ],
+    "fov": 42,
+    "dof": {
+     "aperture": 0.0016
+    }
+   }
+  },
+  {
+   "set": "classroom",
+   "say": "At school, we learn three things.",
+   "actors": [
+    {
+     "who": "teacher",
+     "at": [ -13.5, 0, -10.5
+     ],
+     "face": 90,
+     "anim": "point",
+     "headYaw": -50
+    }
+   ],
+   "camera": {
+    "from": [ 6, 8, 13.5
+    ],
+    "to": [ 3.5, 7.5, 9.5
+    ],
+    "look": [ 0, 6.2, -14
+    ],
+    "fov": 58
+   }
+  },
+  {
+   "set": "classroom",
+   "say": "Reading, counting, and never, ever open the big door.",
+   "actors": [
+    {
+     "who": "teacher",
+     "at": [ -13.5, 0, -10.5
+     ],
+     "face": 90,
+     "anim": "point",
+     "headYaw": -50
+    }
+   ],
+   "camera": {
+    "from": [ -1, 6.6, 7
+    ],
+    "to": [ 0, 6.5, 2
+    ],
+    "look": [ -1.5, 6, -14
+    ],
+    "lookTo": [ 0.8, 6.2, -14
+    ],
+    "fov": 52,
+    "fovTo": 46
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "Nobody asks what's out there.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -3.8, 0, -8
+     ],
+     "face": -90,
+     "anim": "sitEat"
+    }
+   ],
+   "camera": {
+    "rel": "hero",
+    "from": [ 2.2, 5.2, 8.5
+    ],
+    "to": [ 1.6, 5, 7.2
+    ],
+    "look": [ 0, 4.2, 0
+    ],
+    "fov": 46,
+    "dof": {
+     "aperture": 0.0011
+    }
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "Why would we? We have the window.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -3.8, 0, -8
+     ],
+     "face": -90,
+     "anim": "sitShrug",
+     "cue": 0.1,
+     "headYaw": -10
+    }
+   ],
+   "camera": {
+    "rel": "hero",
+    "from": [ 1.8, 4.9, 6.8
+    ],
+    "to": [ 1.4, 4.8, 6.2
+    ],
+    "look": [ 0, 4.4, 0
+    ],
+    "fov": 46,
+    "dof": {
+     "aperture": 0.0011
+    }
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "But last Tuesday, something fell out of the air vent.",
+   "props": [
+    {
+     "kind": "leaf",
+     "at": [ 23.2, 10.3, -6
+     ],
+     "to": [ 18.5, 6.2, -6.8
+     ],
+     "move": [ 0.35, 1
+     ],
+     "show": 0.3,
+     "flutter": 0.7,
+     "scale": 1.3
+    }
+   ],
+   "camera": {
+    "from": [ 12.5, 4.5, -1.5
+    ],
+    "to": [ 14.5, 5.2, -2.5
+    ],
+    "look": [ 23.5, 10.6, -6
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "A leaf.",
+   "min": 1.1,
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -3.8, 0, -8
+     ],
+     "face": -90,
+     "anim": "sitCatch",
+     "expr": "surprised"
+    }
+   ],
+   "props": [
+    {
+     "kind": "leaf",
+     "at": [ -5.4, 9.5, -9
+     ],
+     "to": "@hero.hand",
+     "move": [ 0, 0.8
+     ],
+     "flutter": 0.6,
+     "scale": 1.3
+    }
+   ],
+   "camera": {
+    "rel": "hero",
+    "from": [ -2.6, 4.7, 6.2
+    ],
+    "to": [ -2.3, 4.6, 5.4
+    ],
+    "look": [ -0.8, 4, 1.2
+    ],
+    "fov": 48,
+    "dof": {
+     "aperture": 0.0012
+    }
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "A green one.",
+   "min": 1.2,
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -3.8, 0, -8
+     ],
+     "face": -90,
+     "anim": "sitHold",
+     "hold": "leaf",
+     "expr": "surprised"
+    }
+   ],
+   "camera": {
+    "rel": "hero",
+    "from": [ -2.4, 3.7, 4.9
+    ],
+    "to": [ -2.2, 3.6, 4.4
+    ],
+    "look": [ -1.1, 3.4, 1.4
+    ],
+    "fov": 40,
+    "dof": {
+     "on": "@hero.hand",
+     "aperture": 0.002
+    }
+   }
+  },
+  {
+   "set": "cafe",
+   "say": "Every tree in the window is dead. So where did this come from?",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -3.8, 0, -8
+     ],
+     "face": -90,
+     "anim": "sitHold",
+     "hold": "leaf",
+     "expr": "worried",
+     "headYaw": -55
+    }
+   ],
+   "camera": {
+    "from": [ -1.6, 6.8, -1.5
+    ],
+    "to": [ -2.4, 6.4, -4.5
+    ],
+    "look": [ -4.5, 5.2, -16
+    ],
+    "lookTo": [ -3.5, 6.2, -24
+    ],
+    "fov": 54
+   }
+  },
+  {
+   "set": "shaft",
+   "mood": "night",
+   "say": "That night, I climbed to the top.",
+   "actors": [
+    {
+     "who": "hero",
+     "path": {
+      "stairs": [ 150, 162
+      ]
+     },
+     "anim": "climb",
+     "expr": "determined",
+     "hold": "flashlight"
+    }
+   ],
+   "camera": {
+    "rel": "hero",
+    "from": [ 7, 6.8, 3
+    ],
+    "to": [ 7, 6.4, 1.5
+    ],
+    "look": [ 0, 4, 0.5
+    ],
+    "fov": 52,
+    "dof": {
+     "aperture": 0.0008
+    }
+   }
+  },
+  {
+   "set": "shaft",
+   "mood": "night",
+   "say": "Past the warning signs. Past the empty guard chair.",
+   "actors": [
+    {
+     "who": "hero",
+     "rel": "#top",
+     "at": [ 15, 0, 0.5
+     ],
+     "to": [ 26.5, 0, 0.2
+     ],
+     "anim": "walk",
+     "expr": "worried",
+     "hold": "flashlight",
+     "lookAround": true
+    }
+   ],
+   "camera": {
+    "rel": "#top",
+    "from": [ 13, 6.5, 11
+    ],
+    "to": [ 15, 6, 10
+    ],
+    "look": [ 24, 3.5, -1
+    ],
+    "lookTo": [ 25, 3.5, 0
+    ],
+    "fov": 58
+   }
+  },
+  {
+   "set": "vault",
+   "say": "All the way to the big door.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 0, 0, -12
+     ],
+     "to": [ 0, 0, -42
+     ],
+     "anim": "walk",
+     "expr": "determined",
+     "hold": "flashlight"
+    }
+   ],
+   "camera": {
+    "from": [ 4, 4.5, 6
+    ],
+    "to": [ 2.5, 4.5, -6
+    ],
+    "look": [ 0, 5, -60
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "set": "vault",
+   "say": "I held my breath,",
+   "min": 1.6,
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 0, 0, -56.4
+     ],
+     "face": 180,
+     "anim": "wheel",
+     "expr": "determined"
+    }
+   ],
+   "door": {
+    "wheel": [ 0, 1
+    ]
+   },
+   "sfx": [
+    {
+     "name": "clank",
+     "at": 0.1,
+     "gain": 0.5
+    }
+   ],
+   "camera": {
+    "from": [ 5, 6.2, -51
+    ],
+    "to": [ 4.2, 6, -52.5
+    ],
+    "look": [ 0, 4.8, -58.4
+    ],
+    "fov": 48,
+    "dof": {
+     "aperture": 0.0008
+    }
+   }
+  },
+  {
+   "set": "vault",
+   "say": "and I opened it.",
+   "min": 2.6,
+   "fadeOut": [ "#ffffff", 1
+   ],
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 3.4, 0, -52.5
+     ],
+     "face": 205,
+     "anim": "idle",
+     "expr": "surprised"
+    }
+   ],
+   "door": {
+    "open": [ 0.1, 0.8
+    ]
+   },
+   "sfx": [
+    {
+     "name": "boom",
+     "at": 0.1,
+     "gain": 0.8
+    },
+    {
+     "name": "riser",
+     "at": 0.6,
+     "gain": 0.35
+    }
+   ],
+   "camera": {
+    "from": [ 6, 5, -38
+    ],
+    "to": [ 5, 5, -44
+    ],
+    "look": [ 0, 5, -59
+    ],
+    "fov": 55
+   },
+   "bloom": 0.25
+  },
+  {
+   "set": "outside",
+   "say": "Green grass. Blue sky. Birds.",
+   "fadeIn": [ "#ffffff", 0.8
+   ],
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 0, 0, 20.5
+     ],
+     "to": [ 0, 0, 27
+     ],
+     "anim": "walk",
+     "speed": 0.8,
+     "expr": "surprised",
+     "lookAround": true
+    }
+   ],
+   "door": {
+    "open": 1
+   },
+   "sfx": [
+    {
+     "name": "birds",
+     "at": 0.6,
+     "gain": 0.5
+    }
+   ],
+   "camera": {
+    "from": [ 9, 1.6, 46
+    ],
+    "to": [ 8, 4.5, 43
+    ],
+    "look": [ 0, 9, 18
+    ],
+    "lookTo": [ 0, 6, 18
+    ],
+    "fov": 58
+   }
+  },
+  {
+   "set": "outside",
+   "say": "The air was fine.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 0, 0, 27
+     ],
+     "face": 0,
+     "anim": "breathe",
+     "expr": "bliss"
+    }
+   ],
+   "door": {
+    "open": 1
+   },
+   "camera": {
+    "rel": "hero",
+    "from": [ 1.6, 4.4, 7.5
+    ],
+    "to": [ 1.1, 4.3, 6
+    ],
+    "look": [ 0, 4.6, 0
+    ],
+    "fov": 46,
+    "dof": {
+     "aperture": 0.0008
+    }
+   }
+  },
+  {
+   "set": "outside",
+   "say": "It was always fine.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 0, 0, 27
+     ],
+     "face": 0,
+     "anim": "breathe",
+     "expr": "bliss"
+    }
+   ],
+   "door": {
+    "open": 1,
+    "close": [ 0.45, 0.85
+    ]
+   },
+   "sfx": [
+    {
+     "name": "boom",
+     "at": 0.9,
+     "gain": 0.35
+    }
+   ],
+   "camera": {
+    "rel": "hero",
+    "from": [ -5, 3, 7
+    ],
+    "to": [ -8, 9, 12
+    ],
+    "look": [ 0, 4, -2
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "set": "outside",
+   "say": "I ran back to tell everyone.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 5, 0, 36
+     ],
+     "to": [ 1.4, 0, 21
+     ],
+     "anim": "run",
+     "expr": "grin"
+    }
+   ],
+   "camera": {
+    "from": [ 10, 5, 46
+    ],
+    "to": [ 6, 4.5, 33
+    ],
+    "look": [ 0, 5, 18
+    ],
+    "fov": 56
+   }
+  },
+  {
+   "set": "outside",
+   "say": "I knocked on the big door.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 1.2, 0, 20.7
+     ],
+     "face": 180,
+     "anim": "knock",
+     "expr": "neutral"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "knock",
+     "at": 0.25,
+     "gain": 0.8
+    }
+   ],
+   "camera": {
+    "from": [ 9, 4.5, 26
+    ],
+    "to": [ 8, 4.4, 24.5
+    ],
+    "look": [ 0.5, 4.5, 19
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "set": "outside",
+   "mood": "sunset",
+   "say": "I knocked for an hour.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ 1.2, 0, 20.7
+     ],
+     "face": 180,
+     "anim": "knock",
+     "speed": 0.7,
+     "expr": "worried"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "knock",
+     "at": 0.3,
+     "gain": 0.55
+    }
+   ],
+   "camera": {
+    "from": [ 12, 7, 38
+    ],
+    "to": [ 10, 6.5, 35
+    ],
+    "look": [ 0, 5, 18
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "set": "outside",
+   "mood": "sunset",
+   "say": "Nobody opened it.",
+   "min": 1.6,
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -4, 0, 19.9
+     ],
+     "face": 0,
+     "anim": "sitSad",
+     "expr": "sad"
+    }
+   ],
+   "camera": {
+    "from": [ -1.5, 3.2, 30
+    ],
+    "to": [ -2.5, 3, 27
+    ],
+    "look": [ -4, 2.4, 19
+    ],
+    "fov": 48,
+    "dof": {
+     "aperture": 0.0007
+    }
+   }
+  },
+  {
+   "set": "outside",
+   "mood": "sunset",
+   "say": "Because in this town, nobody ever opens the door.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [ -4, 0, 19.9
+     ],
+     "face": 0,
+     "anim": "sitSad",
+     "expr": "sad"
+    }
+   ],
+   "camera": {
+    "from": [ 0, 6, 34
+    ],
+    "to": [ 0, 34, 78
+    ],
+    "look": [ -2, 5, 18
+    ],
+    "lookTo": [ 0, 4, 14
+    ],
+    "fov": 55
+   }
+  }
+ ]
+}

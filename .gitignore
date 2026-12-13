@@ -1,0 +1,18 @@
+# Keys never go in this repo: they live in GitHub Actions secrets (Settings > Secrets and variables > Actions)
+.env
+.env.*
+*.key
+*.pem
+
+# Heavy or rebuildable
+node_modules/
+tmp/
+work/
+out/
+fonts/
+.models/
+
+# Windows clutter
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,73 @@
+# The factory: when new "ready" episodes land on main, renders them (render.yml) and schedules them
+# through Zernio (ci/publish.mjs), then saves ledger.json.
+# Switched off until automation.json has "paused": false and a zernio.accountId, and the
+# ZERNIO_API_KEY secret exists. Until then the gate stops it before anything is rendered.
+name: factory
+
+on:
+  push:
+    branches: [main]
+    paths: ['episodes/**', 'automation.json']
+  workflow_dispatch:
+
+concurrency:
+  group: factory
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    outputs:
+      on: ${{ steps.gate.outputs.on }}
+      count: ${{ steps.gate.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is publishing switched on, and is anything waiting?
+        id: gate
+        run: |
+          node -e "
+            const c = require('./automation.json');
+            const on = !c.paused && !!(c.zernio && c.zernio.accountId);
+            console.log('on=' + on);
+          " >> "$GITHUB_OUTPUT"
+          node -e "import('./ci/lib.mjs').then(m => console.log('count=' + m.readyEpisodes().length))" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  render:
+    needs: gate
+    if: needs.gate.outputs.on == 'true' && needs.gate.outputs.count != '0'
+    uses: ./.github/workflows/render.yml
+    with:
+      episodes: ready
+
+  publish:
+    needs: [gate, render]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: videos
+          path: out
+
+      - name: Schedule
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: node ci/publish.mjs
+
+      - name: Save the ledger
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger.json
+          git diff --cached --quiet && exit 0
+          git commit -m "factory: scheduled episodes"
+          for i in 1 2 3 4; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep $((i * 5)); done
+          exit 1

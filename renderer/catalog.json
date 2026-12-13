@@ -1,0 +1,90 @@
+{
+  "_about": "Everything an episode can use. The checker (ci/validate.mjs) and the brain read this; the renderer uses defaults and presets. Positions are [x, y, z]; a character is 5.1 tall and faces +z when face is 0; face is in degrees (90 = facing +x).",
+  "defaults": {
+    "voice": "am_adam", "pitch": 2, "speed": 1.08, "fps": 30,
+    "music": { "style": "piano", "bpm": 76, "gain": 0.7, "prog": [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]] }
+  },
+  "sets": {
+    "shaft": {
+      "about": "An underground town: a 20-floor round shaft (radius 30, floors every 10 up to y 200) around a spiral staircase (radius 2 to 10). Balconies ring every floor with lit doors and windows and people looking in. A warning sign and an empty guard chair on the top floor (anchor #top).",
+      "moods": ["day", "night"],
+      "anchors": { "top": "the top floor (y 190) by the last bridge: in its frame +x runs from the stairs (x 10) out to the balcony (x 20 to 30); the sign is at [23, 4.6, -4.6], the chair at [24, 0, 4.2]" },
+      "places": {
+        "on the stairs": "actor \"path\": {\"stairs\": [y0, y1], \"r\": 6} - climbs (or goes down) from height y0 to y1 during the shot; [60, 60] stands still at height 60",
+        "top floor walk": "actor \"rel\": \"#top\", \"at\": [15, 0, 0.5], \"to\": [26.5, 0, 0.2]"
+      }
+    },
+    "cafe": {
+      "about": "The cafeteria: a big room (x -24..24, z -16..16, height 14) with long tables, people eating, bunting, a soup sign and a clock. The back wall (z -16) is one huge window onto a dead grey world: ruins and dead trees. An air vent with a turning fan high on the right wall at [23.7, 10.8, -6].",
+      "moods": ["day"],
+      "places": {
+        "hero's seat": "\"at\": [-3.8, 0, -8], \"face\": -90 with a sitting anim (sit, sitEat, sitTalk, sitShrug, sitCatch, sitHold)",
+        "aisle": "walk along x 0 from z 13 to z -14"
+      }
+    },
+    "classroom": {
+      "about": "A school room (x -18..18, z -14..14, height 13): a chalkboard at z -14 with RULES OF THE TOWN (1. READING 2. COUNTING 3. NEVER, EVER OPEN THE BIG DOOR, and a crossed-out round door), a letters banner, pupils at desks facing the board.",
+      "moods": ["day"],
+      "places": { "teacher": "\"at\": [-13.5, 0, -10.5], \"face\": 90, \"anim\": \"point\", \"headYaw\": -50" }
+    },
+    "vault": {
+      "about": "A long metal corridor (x -9..9, z 12 to -60) with pipes, red warning lamps, dust in the air and hazard stripes, ending in a big round door with a red wheel (centre [0, 5, -59.3], sign DO NOT OPEN. EVER.). Shot fields: \"door\": {\"wheel\": [u0, u1]} turns the wheel, {\"open\": [u0, u1]} swings it open onto blinding daylight (u = fraction of the shot).",
+      "moods": ["day"],
+      "places": {
+        "walk to the door": "\"at\": [0, 0, -12], \"to\": [0, 0, -42]",
+        "at the wheel": "\"at\": [0, 0, -56.4], \"face\": 180, \"anim\": \"wheel\"",
+        "beside the opening door": "\"at\": [3.4, 0, -52.5], \"face\": 205"
+      }
+    },
+    "outside": {
+      "about": "The surface: grass, flowers, trees, birds, clouds, sky. A concrete bunker in a grassy hill with a round door (front at z 18.8, centre height 6.6). Shot fields: \"door\": {\"open\": 1} open, {\"open\": 1, \"close\": [u0, u1]} closes during the shot.",
+      "moods": ["day", "sunset"],
+      "places": {
+        "out of the door": "\"at\": [0, 0, 20.5], \"to\": [0, 0, 27]",
+        "knocking": "\"at\": [1.2, 0, 20.7], \"face\": 180, \"anim\": \"knock\"",
+        "sitting by the door": "\"at\": [-4, 0, 19.9], \"face\": 0, \"anim\": \"sitSad\""
+      }
+    }
+  },
+  "anims": ["idle", "talk", "walk", "run", "climb", "lookUp", "point", "shrug", "hold", "catch", "clipboard", "knock", "wheel", "breathe", "wave", "cheer", "lean",
+    "sit", "sitEat", "sitTalk", "sitShrug", "sitCatch", "sitHold", "sitSad"],
+  "expressions": ["smile", "grin", "happy", "bliss", "neutral", "sleepy", "worried", "sad", "surprised", "determined", "angry"],
+  "props": ["clipboard", "leaf", "tray", "bowl", "pencil", "key", "flashlight"],
+  "sfx": ["knock", "clank", "boom", "birds", "riser", "pop", "whoosh", "ding"],
+  "look": {
+    "hair": ["short", "messy", "spiky", "long", "bun", "cap", "bald"],
+    "logo": ["stripe", "star", "circle", "heart", "pocket", "number", "hoodie", "tie", "vest"],
+    "fields": "skin, hair, hairColor, shirt, logo, logoColor, num, pants, shoes, glasses (true/false), moustache (true/false), capColor - colours as \"#rrggbb\""
+  },
+  "presets": {
+    "shaft.vortex": { "from": [0, 198, 0.01], "to": [0, 186, 0.01], "look": [0, 0, 0], "up": [0, 0, -1], "roll": [0, 75], "fov": 84, "ease": "linear" },
+    "shaft.across": { "from": [25, 128, 3], "to": [25, 125, -5], "look": [-10, 104, 0], "lookTo": [-10, 100, -6], "fov": 58 },
+    "shaft.stairsDown": { "from": [0, 104, 15], "to": [0, 84, 15], "look": [0, 82, 0], "lookTo": [0, 60, 0], "fov": 60, "ease": "linear" },
+    "shaft.onStairs": { "from": [9, 8, 6], "to": [7.5, 7, 4], "look": [0, 3.8, 0], "fov": 48, "dof": { "aperture": 0.0009 } },
+    "shaft.climb": { "from": [7, 6.8, 3], "to": [7, 6.4, 1.5], "look": [0, 4, 0.5], "fov": 52, "dof": { "aperture": 0.0008 } },
+    "shaft.top": { "rel": "#top", "from": [13, 6.5, 11], "to": [15, 6, 10], "look": [24, 3.5, -1], "lookTo": [25, 3.5, 0], "fov": 58 },
+    "cafe.wide": { "from": [9, 8, 15], "to": [6, 7.5, 9], "look": [0, 6.5, -16], "lookTo": [-1, 6.5, -16], "fov": 62 },
+    "cafe.window": { "from": [3, 6.5, -5], "to": [1.5, 6.8, -11.5], "look": [0, 6.5, -60], "fov": 55 },
+    "cafe.vent": { "from": [12.5, 4.5, -1.5], "to": [14.5, 5.2, -2.5], "look": [23.5, 10.6, -6], "fov": 50 },
+    "cafe.seatToWindow": { "from": [-1.6, 6.8, -1.5], "to": [-2.4, 6.4, -4.5], "look": [-4.5, 5.2, -16], "lookTo": [-3.5, 6.2, -24], "fov": 54 },
+    "classroom.wide": { "from": [6, 8, 13.5], "to": [3.5, 7.5, 9.5], "look": [0, 6.2, -14], "fov": 58 },
+    "classroom.board": { "from": [-1, 6.6, 7], "to": [0, 6.5, 2], "look": [-1.5, 6.0, -14], "lookTo": [0.8, 6.2, -14], "fov": 52, "fovTo": 46 },
+    "vault.corridor": { "from": [4, 4.5, 6], "to": [2.5, 4.5, -6], "look": [0, 5, -60], "fov": 52 },
+    "vault.wheel": { "from": [5, 6.2, -51], "to": [4.2, 6, -52.5], "look": [0, 4.8, -58.4], "fov": 48, "dof": { "aperture": 0.0008 } },
+    "vault.doorOpen": { "from": [6, 5, -38], "to": [5, 5, -44], "look": [0, 5, -59], "fov": 55 },
+    "outside.bunker": { "from": [9, 1.6, 46], "to": [8, 4.5, 43], "look": [0, 9, 18], "lookTo": [0, 6, 18], "fov": 58 },
+    "outside.runBack": { "from": [10, 5, 46], "to": [6, 4.5, 33], "look": [0, 5, 18], "fov": 56 },
+    "outside.doorSide": { "from": [9, 4.5, 26], "to": [8, 4.4, 24.5], "look": [0.5, 4.5, 19], "fov": 50 },
+    "outside.doorFar": { "from": [12, 7, 38], "to": [10, 6.5, 35], "look": [0, 5, 18], "fov": 52 },
+    "outside.sitByDoor": { "from": [-1.5, 3.2, 30], "to": [-2.5, 3.0, 27], "look": [-4, 2.4, 19], "fov": 48, "dof": { "aperture": 0.0007 } },
+    "outside.craneAway": { "from": [0, 6, 34], "to": [0, 34, 78], "look": [-2, 5, 18], "lookTo": [0, 4, 14], "fov": 55 },
+    "actor.face": { "from": [1.6, 4.4, 7.5], "to": [1.1, 4.3, 6], "look": [0, 4.4, 0], "fov": 46, "dof": { "aperture": 0.0009 } },
+    "actor.faceSeated": { "from": [2.2, 5.2, 8.5], "to": [1.6, 5, 7.2], "look": [0, 4.2, 0], "fov": 46, "dof": { "aperture": 0.0011 } },
+    "actor.closeup": { "from": [3.4, 4.6, 3.6], "to": [3.0, 4.5, 3.0], "look": [0, 4.5, 0], "fov": 42, "dof": { "aperture": 0.0016 } },
+    "actor.handSeated": { "from": [-2.4, 3.7, 4.9], "to": [-2.2, 3.6, 4.4], "look": [-1.1, 3.4, 1.4], "fov": 40, "dof": { "on": "@SELF.hand", "aperture": 0.002 } },
+    "actor.medium": { "from": [3, 4.5, 11], "to": [2.4, 4.4, 9], "look": [0, 3.4, 0], "fov": 50 },
+    "actor.follow": { "from": [2.5, 5.5, -9], "to": [2.5, 5.5, -9], "look": [0, 3.5, 4], "fov": 55 },
+    "actor.low": { "from": [2, 1.2, 7], "to": [1.5, 1.4, 6], "look": [0, 5, 0], "fov": 52 },
+    "actor.craneUp": { "from": [-5, 3, 7], "to": [-8, 9, 12], "look": [0, 4, -2], "fov": 52 }
+  }
+}
