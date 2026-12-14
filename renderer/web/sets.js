@@ -633,3 +633,363 @@ SETS.outside = ({ seed }) => {
     },
   };
 };
+
+// ======================= the town: a street of houses, a square, fields, the sea =======================
+// A street runs along z (x -6..6) from the beach (z -150) to the hills (z 150), with a square in the
+// middle (z -18..18). Houses face the street on both sides. Open fields beyond the houses (|x| > 30)
+// leave room for a giant. Moods: day, sunset, night, snow, snownight.
+function gableGeo(w, h, d) { // a roof: ridge along z, gable ends facing +-z... built as a prism
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.lineTo(-w / 2, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false });
+  g.translate(0, 0, -d / 2);
+  return g;
+}
+
+function starField(scene, r, n = 1400) {
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU, el = 0.08 + r() * 1.4, d = 1300;
+    pos.set([Math.cos(a) * Math.cos(el) * d, Math.sin(el) * d, Math.sin(a) * Math.cos(el) * d], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, fog: false }));
+  scene.add(p);
+  return p;
+}
+
+function snowfall(scene, r, { n = 2600, box = [160, 90, 260], center = [0, 0, 0] } = {}) {
+  const base = new Float32Array(n * 4), pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) base.set([(r() - 0.5) * box[0] + center[0], r() * box[1], (r() - 0.5) * box[2] + center[2], r() * TAU], i * 4);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 0.6, transparent: true, opacity: 0.9, depthWrite: false }));
+  scene.add(p);
+  p.update = (t) => {
+    for (let i = 0; i < n; i++) {
+      const [x, y, z, ph] = base.subarray(i * 4, i * 4 + 4);
+      pos[i * 3] = x + Math.sin(t * 0.6 + ph) * 1.5;
+      pos[i * 3 + 1] = ((y - t * 3.2) % box[1] + box[1]) % box[1];
+      pos[i * 3 + 2] = z + Math.cos(t * 0.5 + ph) * 1.2;
+    }
+    g.attributes.position.needsUpdate = true;
+  };
+  return p;
+}
+
+function houseRow(scene, r, items) { // items: [{x, z, side, w, h, d}] -> instanced walls, roofs, windows, doors
+  const walls = [], roofs = [], snowRoofs = [], wins = [], frames = [], doors = [], chims = [];
+  const WALLS = ['#f4e1c1', '#f6c9b4', '#cfe3f2', '#f3efe0', '#d9ecd0', '#f5d6e6', '#e8d3b8', '#fbe8a6'];
+  const ROOFS = ['#8e3b2e', '#6d4c3d', '#4a5a6d', '#7a2f3a', '#3f5a43', '#5b4a7a'];
+  for (const h of items) {
+    const { x, z, side, w, ht, d } = h;       // side = -1 (left of the street, front faces +x) or 1
+    walls.push({ p: [x, ht / 2, z], s: [d, ht, w], c: pick(r, WALLS) });
+    const rh = 4 + r() * 2.5, rc = pick(r, ROOFS);
+    roofs.push({ p: [x, ht, z], s: [w + 1.0, rh, d + 1.4], r: [0, Math.PI / 2, 0], c: rc });
+    snowRoofs.push({ p: [x, ht + 0.28, z], s: [w + 1.1, rh, d + 1.6], r: [0, Math.PI / 2, 0], c: '#ffffff' });
+    const fx = x - side * (d / 2 + 0.02);    // the front wall, facing the street
+    doors.push({ p: [fx, 2.6, z], s: [0.3, 5.2, 2.6], c: pick(r, ['#6b3f22', '#2f4f6f', '#7a2a2a', '#365e3a']) });
+    for (const fl of ht > 11 ? [4.0, 8.6] : [4.0, 7.8]) for (const dz of [-w * 0.3, w * 0.3]) {
+      if (fl === 4.0 && Math.abs(dz) < 1) continue;
+      wins.push({ p: [fx - side * 0.05, fl + 0.3, z + dz], s: [0.12, 2.3, 1.9] });
+      frames.push({ p: [fx, fl + 0.3, z + dz], s: [0.2, 2.7, 2.3], c: '#f5f5f5' });
+    }
+    if (r() < 0.7) chims.push({ p: [x + (r() - 0.5) * d * 0.4, ht + rh * 0.55, z + (r() - 0.5) * w * 0.3], s: [1.2, rh, 1.2], c: '#7b5b4b' });
+  }
+  const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85 });
+  instances(scene, box(1, 1, 1), white, walls);
+  const roofGeo = gableGeo(1, 1, 1);
+  instances(scene, roofGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 }), roofs);
+  const snowIM = instances(scene, roofGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), snowRoofs, { cast: false });
+  instances(scene, box(1, 1, 1), white, frames, { cast: false });
+  instances(scene, box(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }), doors, { cast: false });
+  if (chims.length) instances(scene, box(1, 1, 1), white, chims);
+  const winM = new THREE.MeshStandardMaterial({ color: '#2a3a4a', roughness: 0.2, metalness: 0.3, emissive: '#ffcf7a', emissiveIntensity: 0 });
+  const winIM = instances(scene, box(1, 1, 1), winM, wins, { cast: false, receive: false });
+  return { snowIM, winM, winIM };
+}
+
+SETS.town = ({ seed }) => {
+  const r = rng(seed + 202);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog('#cfe8ff', 160, 900);
+  const L = lights(scene, {
+    hemi: ['#cfe6ff', '#6a7a4a', 1.25], amb: 0.1,
+    sun: { pos: [90, 140, 60], target: [0, 0, 0], int: 2.4, shadow: 130, color: '#fff2dc', far: 520 },
+  });
+  const skies = {
+    day: skyTex('#3f8fe8', '#a9d8ff', '#d8ecff'), sunset: skyTex('#3e3a78', '#ff9a6b', '#ffd3a0'),
+    night: skyTex('#050914', '#142445', '#1c2d4d'), snow: skyTex('#9fb3c8', '#d7e1ea', '#e8eef3'), snownight: skyTex('#0a0f1c', '#1f2c45', '#2a3954'),
+  };
+  const dome = skyDome(scene, skies.day);
+  const stars = starField(scene, r);
+  const moon = mesh(scene, sphere(26, 32, 20), new THREE.MeshBasicMaterial({ color: '#f4f1de', fog: false }), [-380, 520, -900], [0, 0, 0], { cast: false, receive: false });
+  // ground, street, sidewalks, the square
+  const grassT = noiseTex('#5aa845', ['#4e9a3c', '#66b552', '#58a644', '#74c060'], { n: 2600, repeat: [160, 160] });
+  const snowT = noiseTex('#f3f6fa', ['#e6edf5', '#ffffff', '#dfe7f0'], { n: 1800, repeat: [160, 160] });
+  const ground = new THREE.MeshStandardMaterial({ map: grassT, roughness: 0.95 });
+  mesh(scene, plane(3000, 3000), ground, [0, 0, 0], [-Math.PI / 2, 0, 0], { cast: false });
+  const cobT = tex(256, 256, (g, w, h) => {
+    g.fillStyle = '#8b8378'; g.fillRect(0, 0, w, h);
+    const rr = rng(4);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const v = Math.round(130 + rr() * 50);
+      g.fillStyle = `rgb(${v},${v - 6},${v - 14})`;
+      g.beginPath(); g.roundRect(x * 32 + 2 + (y % 2) * 16, y * 32 + 2, 28, 28, 7); g.fill();
+    }
+  }, { repeat: [3, 75] });
+  const cob = new THREE.MeshStandardMaterial({ map: cobT, roughness: 0.9 });
+  mesh(scene, plane(12, 300), cob, [0, 0.03, 0], [-Math.PI / 2, 0, 0], { cast: false });
+  const sq = cobT.clone(); sq.repeat.set(12, 9); sq.needsUpdate = true;
+  mesh(scene, plane(48, 36), new THREE.MeshStandardMaterial({ map: sq, roughness: 0.9 }), [0, 0.04, 0], [-Math.PI / 2, 0, 0], { cast: false });
+  const walkM = mat('#b9b2a6', { rough: 0.9 });
+  for (const s of [-1, 1]) for (const [z0, z1] of [[-150, -18], [18, 150]]) mesh(scene, box(3, 0.3, z1 - z0), walkM, [s * 7.5, 0.15, (z0 + z1) / 2], [0, 0, 0], { cast: false });
+  // houses on both sides
+  const items = [];
+  for (const side of [-1, 1]) for (let z = -138; z <= 138; z += 17) {
+    if (Math.abs(z) < 24) continue;
+    const w = 11 + r() * 3, d = 10 + r() * 2, ht = 9 + r() * 5;
+    items.push({ x: side * (9.2 + d / 2), z: z + (r() - 0.5) * 2, side, w, ht, d });
+  }
+  const H = houseRow(scene, r, items);
+  // the square: a clock tower, a well, benches, a big tree
+  const tower = new THREE.Group(); tower.position.set(17, 0, -6); scene.add(tower);
+  const stone = new THREE.MeshStandardMaterial({ map: noiseTex('#b7a990', ['#a89a82', '#c4b79f', '#9d8f77'], { n: 900, repeat: [2, 6], seed: 8 }), roughness: 0.9 });
+  mesh(tower, box(7, 30, 7), stone, [0, 15, 0]);
+  mesh(tower, new THREE.ConeGeometry(5.6, 8, 4), mat('#5a3b33'), [0, 34, 0], [0, Math.PI / 4, 0]);
+  const dialT = tex(512, 512, (g, w, h) => {
+    g.fillStyle = '#f8f3e3'; g.beginPath(); g.arc(256, 256, 256, 0, TAU); g.fill();
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 14; g.beginPath(); g.arc(256, 256, 244, 0, TAU); g.stroke();
+    g.fillStyle = '#2a2a2a'; g.font = '64px CapFont'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const N = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    N.forEach((n, i) => { const a = (i / 12) * TAU; g.save(); g.translate(256 + Math.sin(a) * 190, 256 - Math.cos(a) * 190); g.font = `${n.length > 2 ? 46 : 58}px CapFont`; g.fillText(n, 0, 0); g.restore(); });
+    for (let i = 0; i < 60; i++) { const a = (i / 60) * TAU, r0 = i % 5 ? 228 : 220; g.lineWidth = i % 5 ? 3 : 7; g.beginPath(); g.moveTo(256 + Math.sin(a) * r0, 256 - Math.cos(a) * r0); g.lineTo(256 + Math.sin(a) * 238, 256 - Math.cos(a) * 238); g.stroke(); }
+  });
+  const clockGlow = new THREE.MeshStandardMaterial({ map: dialT, roughness: 0.6 });
+  mesh(tower, cyl(2.75, 2.75, 0.3, 40), mat('#3a2f28'), [-3.5, 24, 0], [0, 0, Math.PI / 2], { cast: false });
+  const clockFace = mesh(tower, new THREE.CircleGeometry(2.4, 48), clockGlow, [-3.66, 24, 0], [0, -Math.PI / 2, 0], { cast: false });
+  const hands = [];
+  for (const [len, wd] of [[1.3, 0.22], [2.0, 0.14]]) {
+    const pv = new THREE.Group(); pv.position.set(-3.72, 24, 0); pv.rotation.y = -Math.PI / 2; tower.add(pv);
+    mesh(pv, box(wd, len, 0.06), mat('#1e1e1e'), [0, len / 2 - 0.2, 0], [0, 0, 0], { cast: false });
+    hands.push(pv);
+  }
+  const well = new THREE.Group(); well.position.set(-13, 0, 6); scene.add(well);
+  mesh(well, cyl(2.6, 2.6, 2.4, 24), stone, [0, 1.2, 0]);
+  mesh(well, cyl(2.1, 2.1, 2.5, 24), mat('#101010'), [0, 1.3, 0], [0, 0, 0], { cast: false });
+  for (const s of [-1, 1]) mesh(well, box(0.4, 5, 0.4), mat('#6b4a2f'), [s * 2.3, 3.5, 0]);
+  mesh(well, new THREE.ConeGeometry(3.6, 2.2, 4), mat('#8e3b2e'), [0, 7.0, 0], [0, Math.PI / 4, 0]);
+  for (const [x, z, yaw] of [[-8, -12, 0], [8, 12, Math.PI], [-17, -4, Math.PI / 2]]) {
+    const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = yaw; scene.add(b);
+    mesh(b, box(5, 0.4, 1.4), mat('#8a5a35'), [0, 1.5, 0]); mesh(b, box(5, 1.4, 0.3), mat('#8a5a35'), [0, 2.6, -0.6]);
+    for (const s of [-1, 1]) mesh(b, box(0.3, 1.5, 1.2), mat('#3a3a3a'), [s * 2.2, 0.75, 0]);
+  }
+  // street lamps (glowing heads, a few real lights near the square)
+  const lampHeads = [], poles = [];
+  for (const s of [-1, 1]) for (let z = -144; z <= 144; z += 18) {
+    if (Math.abs(z) < 10) continue;
+    poles.push({ p: [s * 6.6, 3.6, z], s: [0.35, 7.2, 0.35] });
+    lampHeads.push({ p: [s * 6.6, 7.6, z], s: [1.0, 1.2, 1.0] });
+  }
+  instances(scene, box(1, 1, 1), mat('#2c2c2c', { metal: 0.4 }), poles);
+  const lampM = new THREE.MeshStandardMaterial({ color: '#fff2c4', emissive: '#ffd27a', emissiveIntensity: 0 });
+  instances(scene, box(1, 1, 1), lampM, lampHeads, { cast: false, receive: false });
+  const lampLights = [[-6.6, 7, -18], [6.6, 7, 18], [-6.6, 7, 36], [6.6, 7, -36]].map(([x, y, z]) => { const p = new THREE.PointLight('#ffc977', 0, 34, 1.4); p.position.set(x, y, z); scene.add(p); return p; });
+  // trees and hills beyond the houses, mountains far away
+  const trunks = [], leaves = [];
+  for (let i = 0; i < 150; i++) {
+    const s = r() < 0.5 ? -1 : 1, x = s * (34 + r() * 260), z = (r() - 0.5) * 520, h = 7 + r() * 7;
+    if (Math.abs(x) < 85 && Math.abs(z) < 125) continue; // keep the fields beside the town open for a giant
+    trunks.push({ p: [x, h / 2, z], s: [1.3, h, 1.3] });
+    const ls = 6 + r() * 5;
+    leaves.push({ p: [x, h + ls * 0.35, z], s: [ls, ls * 0.9, ls], r: [0, r() * 3, 0], c: pick(r, ['#3f8f3a', '#4ca64a', '#2e7d3a', '#5cb04a']) });
+  }
+  instances(scene, box(1, 1, 1), mat('#6e4a2d'), trunks);
+  const leafM = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85 });
+  const leafIM = instances(scene, rbox(1, 1, 1, 0.18, 2), leafM, leaves);
+  const hillM = new THREE.MeshStandardMaterial({ map: noiseTex('#4f9a3e', ['#468f36', '#5aa84a'], { n: 700, repeat: [6, 6], seed: 12 }), roughness: 0.95 });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * TAU + r() * 0.2, d = 420 + r() * 300, s = 90 + r() * 120;
+    if (Math.sin(a) < -0.55) continue; // not over the sea
+    mesh(scene, sphere(1, 32, 16), hillM, [Math.cos(a) * d, -s * 0.45, Math.sin(a) * d + 120], [0, 0, 0], { cast: false, s: [s, s * 0.6, s] });
+  }
+  // the beach and the sea at the south end
+  mesh(scene, plane(1400, 40), mat('#e6d3a3', { rough: 1 }), [0, 0.05, -165], [-Math.PI / 2, 0, 0], { cast: false });
+  const seaT = tex(256, 256, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    const rr = rng(6);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(160,190,210,${0.2 + rr() * 0.4})`; g.fillRect(rr() * w, rr() * h, 10 + rr() * 30, 2 + rr() * 2); }
+  }, { repeat: [60, 60] });
+  const seaM = new THREE.MeshStandardMaterial({ color: '#2f6f9f', map: seaT, roughness: 0.25, metalness: 0.15 });
+  mesh(scene, plane(3000, 1400), seaM, [0, 0.2, -885], [-Math.PI / 2, 0, 0], { cast: false });
+  const snow = snowfall(scene, r);
+  const moods = {
+    day: { sky: 'day', fog: '#d8ecff', hemi: ['#cfe6ff', 1.25], sun: ['#fff2dc', 2.4, [90, 140, 60]], night: 0, snow: 0 },
+    sunset: { sky: 'sunset', fog: '#ffc9a0', hemi: ['#ffc8a8', 0.95], sun: ['#ffae78', 2.0, [-160, 45, 40]], night: 0.35, snow: 0 },
+    night: { sky: 'night', fog: '#101a30', hemi: ['#5b6f9a', 0.55], sun: ['#9db4ff', 0.55, [-120, 160, -60]], night: 1, snow: 0 },
+    snow: { sky: 'snow', fog: '#e3e9ef', hemi: ['#e8eef6', 1.3], sun: ['#ffffff', 1.4, [60, 140, 40]], night: 0, snow: 1 },
+    snownight: { sky: 'snownight', fog: '#1d2840', hemi: ['#6f84b0', 0.62], sun: ['#a8bcff', 0.6, [-120, 160, -60]], night: 1, snow: 1 },
+  };
+  let moodNow = null;
+  return {
+    scene, bloom: 0.3, bloomThreshold: 0.85,
+    fill: (m) => (m === 'night' || m === 'snownight' ? 0.9 : m === 'sunset' ? 0.3 : 0.15),
+    anchors: {
+      square: { pos: [0, 0, 0] },
+      beach: { pos: [0, 0, -150], yaw: 180 },
+      hills: { pos: [0, 0, 150] },
+      home: { pos: [items.find((h) => h.side === 1 && h.z > 24).x - 6.2, 0, items.find((h) => h.side === 1 && h.z > 24).z], yaw: -90 },
+      fieldLeft: { pos: [-70, 0, 0], yaw: 90 },
+      fieldRight: { pos: [70, 0, 0], yaw: -90 },
+    },
+    mood(m) {
+      if (m === moodNow) return;
+      moodNow = m;
+      const M = moods[m] ?? moods.day;
+      dome.material.map = skies[M.sky]; dome.material.needsUpdate = true;
+      scene.fog.color.set(M.fog);
+      scene.fog.near = M.snow ? 90 : M.night ? 120 : 160; scene.fog.far = M.snow ? 520 : M.night ? 700 : 900;
+      L.hemi.color.set(M.hemi[0]); L.hemi.intensity = M.hemi[1];
+      L.sun.color.set(M.sun[0]); L.sun.intensity = M.sun[1]; L.sun.position.set(...M.sun[2]);
+      stars.visible = M.night > 0.5 && !M.snow; moon.visible = M.night > 0.5;
+      H.winM.emissiveIntensity = M.night * 1.6; lampM.emissiveIntensity = M.night * 2.2;
+      lampLights.forEach((p) => { p.intensity = M.night * 60; });
+      clockGlow.emissive = new THREE.Color('#ffe9b0'); clockGlow.emissiveIntensity = M.night * 0.6;
+      ground.map = M.snow ? snowT : grassT; ground.needsUpdate = true;
+      H.snowIM.visible = !!M.snow; snow.visible = !!M.snow;
+      leafM.color.set(M.snow ? '#e9eef2' : '#ffffff');
+      hillM.color.set(M.snow ? '#ffffff' : '#ffffff'); hillM.map = M.snow ? snowT : hillM.map; 
+      seaM.color.set(M.night ? '#0f2a44' : '#2f6f9f');
+    },
+    update(t, sh) {
+      if (snow.visible) snow.update(t);
+      seaT.offset.set(t * 0.004, t * 0.002);
+      const [hh, mm] = sh.clock ?? [3, 50];
+      const mins = hh * 60 + mm + (sh.clockRun ? (t - sh.start) * sh.clockRun : 0);
+      hands[0].rotation.z = -((mins / 720) % 1) * TAU; hands[1].rotation.z = -((mins / 60) % 1) * TAU;
+    },
+  };
+};
+
+// ======================= the bedroom: upstairs, with a big window onto the street =======================
+// A child's room (x -9..9, z -9..9, height 10). The window is in the back wall (z -9), x -1..5, y 3..8.5,
+// and looks out over the street 10 below, houses across the way, the sky. A giant can put its face
+// right up to the window from outside. Moods: night, day, snownight.
+SETS.bedroom = ({ seed }) => {
+  const r = rng(seed + 303);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog('#0c1426', 200, 900);
+  const L = lights(scene, { hemi: ['#ffe7c4', '#5a4030', 0.6], amb: 0.12, points: [[-7.4, 5.2, -7.2, '#ffbf6a', 14, 24, 1.3]] });
+  const lamp = L.points[0];
+  const moonL = new THREE.DirectionalLight('#9fb6ff', 1.6);
+  moonL.position.set(18, 40, -70); moonL.target.position.set(0, 0, 0);
+  moonL.castShadow = true; moonL.shadow.mapSize.set(2048, 2048);
+  Object.assign(moonL.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
+  moonL.shadow.bias = -0.0008;
+  scene.add(moonL, moonL.target);
+  // the room
+  const plankT = tex(256, 256, (g, w, h) => {
+    const rr = rng(2);
+    for (let i = 0; i < 8; i++) { const v = 150 + rr() * 30; g.fillStyle = `rgb(${v},${v * 0.66},${v * 0.42})`; g.fillRect(0, i * 32, w, 31); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, i * 32 + 31, w, 1); g.fillRect(rr() * w, i * 32, 1, 31); }
+  }, { repeat: [3, 3] });
+  mesh(scene, plane(18, 18), new THREE.MeshStandardMaterial({ map: plankT, roughness: 0.7 }), [0, 0, 0], [-Math.PI / 2, 0, 0], { cast: false });
+  const paperT = tex(128, 128, (g, w, h) => {
+    g.fillStyle = '#9fc4c9'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.beginPath(); g.arc(x * 32 + 16 + (y % 2) * 16, y * 32 + 16, 4, 0, TAU); g.fill(); }
+  }, { repeat: [5, 3] });
+  const wallM = new THREE.MeshStandardMaterial({ map: paperT, roughness: 0.9 });
+  const trimM = mat('#f2efe6');
+  mesh(scene, box(18, 10, 0.4), wallM, [0, 5, 9.2]);                 // front wall (behind the camera usually)
+  mesh(scene, box(0.4, 10, 18), wallM, [-9.2, 5, 0]);                // left
+  mesh(scene, box(0.4, 10, 18), wallM, [9.2, 5, 0]);                 // right
+  mesh(scene, box(18.8, 0.4, 18.8), mat('#efe9dc'), [0, 10.2, 0]);   // ceiling
+  // back wall with the window hole (x -1..5, y 3..8.5)
+  const WX0 = -1, WX1 = 5, WY0 = 3, WY1 = 8.5, Z = -9.2;
+  mesh(scene, box(18, WY0, 0.4), wallM, [0, WY0 / 2, Z]);
+  mesh(scene, box(18, 10 - WY1, 0.4), wallM, [0, (10 + WY1) / 2, Z]);
+  mesh(scene, box(WX0 + 9, WY1 - WY0, 0.4), wallM, [(-9 + WX0) / 2, (WY0 + WY1) / 2, Z]);
+  mesh(scene, box(9 - WX1, WY1 - WY0, 0.4), wallM, [(WX1 + 9) / 2, (WY0 + WY1) / 2, Z]);
+  const wx = (WX0 + WX1) / 2, wy = (WY0 + WY1) / 2;
+  for (const [p, s] of [[[wx, WY0, Z + 0.25], [6.6, 0.4, 1.0]], [[wx, WY1, Z], [6.6, 0.3, 0.6]], [[WX0, wy, Z], [0.3, 5.8, 0.6]], [[WX1, wy, Z], [0.3, 5.8, 0.6]], [[wx, wy, Z], [0.18, 5.5, 0.3]], [[wx, wy + 0.4, Z], [6, 0.18, 0.3]]]) mesh(scene, box(...s), trimM, p);
+  for (const s of [-1, 1]) { // curtains
+    const c = mesh(scene, rbox(1.4, 6.6, 0.5, 0.2, 2), mat('#d9534f', { rough: 0.95 }), [wx + s * 4.0, 6.0, Z + 0.6]);
+    for (let i = 0; i < 3; i++) mesh(scene, cyl(0.22, 0.22, 6.6, 8), mat('#c94844', { rough: 0.95 }), [wx + s * (3.5 + i * 0.45), 6.0, Z + 0.9], [0, 0, 0], { cast: false });
+  }
+  mesh(scene, cyl(0.08, 0.08, 10, 8), mat('#6b4a2f'), [wx, 9.2, Z + 0.7], [0, 0, Math.PI / 2], { cast: false });
+  // the bed (headboard at the back, the child lies with the head towards -z)
+  const bed = new THREE.Group(); bed.position.set(-6.2, 0, -2.6); scene.add(bed);
+  mesh(bed, box(5.2, 1.0, 9.2), mat('#8a5a35'), [0, 0.9, 0]);
+  mesh(bed, box(5.2, 4.2, 0.5), mat('#7a4c2c'), [0, 2.1, -4.6]);
+  mesh(bed, box(5.2, 2.4, 0.5), mat('#7a4c2c'), [0, 1.2, 4.6]);
+  mesh(bed, rbox(4.9, 0.8, 8.8, 0.3, 3), mat('#f4f1ea'), [0, 1.75, 0]);
+  mesh(bed, rbox(3.4, 0.7, 1.8, 0.3, 3), mat('#ffffff'), [0, 2.4, -3.4]);
+  const quiltT = tex(128, 128, (g, w, h) => {
+    const cs = ['#ffcf56', '#5aa9e6', '#ff6f59', '#7fc8a9'];
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = cs[(x + y * 3) % 4]; g.fillRect(x * 32, y * 32, 32, 32); }
+    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.setLineDash([4, 4]); g.lineWidth = 2;
+    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); }
+  }, { repeat: [2, 3] });
+  const quilt = mesh(bed, rbox(5.0, 1.3, 6.2, 0.4, 3), new THREE.MeshStandardMaterial({ map: quiltT, roughness: 0.95 }), [0, 2.8, 1.3]);
+  // nightstand and lamp
+  mesh(scene, box(2.2, 2.6, 2.2), mat('#a0714a'), [-7.6, 1.3, -7.6]);
+  mesh(scene, cyl(0.3, 0.5, 0.9, 12), mat('#3d6b8a'), [-7.6, 3.05, -7.6]);
+  const shade = mesh(scene, cyl(0.7, 1.1, 1.0, 16, true), new THREE.MeshStandardMaterial({ color: '#ffe3b0', emissive: '#ffb860', emissiveIntensity: 0.3, side: THREE.DoubleSide }), [-7.6, 4.0, -7.6], [0, 0, 0], { cast: false });
+  // desk, chair, drawings, rug, toy box, wardrobe, door
+  mesh(scene, box(5, 0.4, 2.8), mat('#c58b55'), [6.2, 3.4, -6.8]);
+  for (const [x, z] of [[4, -5.7], [8.4, -5.7], [4, -7.9], [8.4, -7.9]]) mesh(scene, box(0.3, 3.2, 0.3), mat('#a87344'), [x, 1.6, z]);
+  chair(scene, [6.2, 0, -4.4], Math.PI, '#4f8fc0').scale.setScalar(0.72);
+  const drawings = [];
+  const doodle = (kind) => tex(160, 200, (g, w, h) => {
+    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h);
+    g.lineWidth = 5; g.lineCap = 'round'; g.strokeStyle = pick(r, ['#2b59c3', '#d1495b', '#1b998b', '#3d3d3d']);
+    if (kind === 0) { g.beginPath(); g.moveTo(60, 190); g.lineTo(65, 40); g.moveTo(100, 190); g.lineTo(95, 40); g.moveTo(55, 40); g.lineTo(105, 40); g.stroke(); }
+    else if (kind === 1) { g.beginPath(); g.arc(80, 70, 40, 0, TAU); g.stroke(); g.beginPath(); g.arc(65, 62, 8, 0, TAU); g.arc(95, 62, 8, 0, TAU); g.fill(); g.beginPath(); g.arc(80, 82, 22, 0.2, Math.PI - 0.2); g.stroke(); }
+    else { g.fillStyle = '#ffcf56'; g.beginPath(); g.arc(120, 40, 22, 0, TAU); g.fill(); g.strokeStyle = '#5aa845'; g.beginPath(); g.moveTo(0, 160); g.quadraticCurveTo(80, 120, 160, 160); g.stroke(); g.strokeStyle = '#8a5a35'; g.strokeRect(40, 110, 40, 40); }
+  });
+  [[5.0, 6.8, 0], [7.2, 7.2, 1], [6.1, 5.4, 2]].forEach(([x, y, k], i) => {
+    const m = mesh(scene, plane(1.6, 2.0), new THREE.MeshStandardMaterial({ map: doodle(k), roughness: 0.9 }), [x, y, -8.98], [0, 0, (r() - 0.5) * 0.2], { cast: false });
+    drawings.push(m);
+  });
+  mesh(scene, new THREE.CircleGeometry(4.2, 40), mat('#b5838d', { rough: 1 }), [0.5, 0.03, 1.5], [-Math.PI / 2, 0, 0], { cast: false });
+  mesh(scene, rbox(3, 2, 2, 0.2, 2), mat('#e9c46a'), [7.4, 1, 6.6]);
+  mesh(scene, box(3.2, 8, 2.2), mat('#b07d50'), [-7.8, 4, 6.4]);
+  mesh(scene, box(0.2, 7, 3.6), mat('#7a4c2c'), [9.0, 3.5, 2.5]);
+  // outside: the street ten below, houses across the way, the sky
+  const out = new THREE.Group(); scene.add(out);
+  mesh(out, plane(600, 600), new THREE.MeshStandardMaterial({ color: '#4d7a3c', roughness: 1 }), [0, -10, -120], [-Math.PI / 2, 0, 0], { cast: false });
+  mesh(out, plane(600, 12), mat('#7d766c', { rough: 0.95 }), [0, -9.95, -26], [-Math.PI / 2, 0, 0], { cast: false });
+  // houses across the street, built like the town's left row and turned to face the window
+  const outRow = new THREE.Group(); outRow.position.set(0, -10, -26); outRow.rotation.y = -Math.PI / 2; out.add(outRow);
+  const across = [];
+  for (let i = -5; i <= 5; i++) { const d = 10 + r() * 2; across.push({ x: -(9.2 + d / 2), z: i * 16 + (r() - 0.5) * 3, side: -1, w: 12 + r() * 2, ht: 10 + r() * 6, d }); }
+  const OH = houseRow(outRow, r, across);
+  const skies = { night: skyTex('#050914', '#142445', '#1c2d4d'), day: skyTex('#3f8fe8', '#a9d8ff', '#d8ecff'), snownight: skyTex('#0a0f1c', '#1f2c45', '#2a3954') };
+  const dome = skyDome(scene, skies.night, 1200);
+  const stars = starField(scene, r, 900);
+  const moon = mesh(scene, sphere(30, 32, 20), new THREE.MeshBasicMaterial({ color: '#f4f1de', fog: false }), [160, 260, -900], [0, 0, 0], { cast: false, receive: false });
+  const snow = snowfall(scene, r, { n: 1600, box: [120, 60, 120], center: [0, -10, -50] });
+  let moodNow = null;
+  return {
+    scene, bloom: 0.25, bloomThreshold: 0.88,
+    fill: (m) => (m === 'day' ? 0.2 : 0.75),
+    anchors: { window: { pos: [wx, wy, Z] }, bed: { pos: [-6.2, 0, -2.6] } },
+    mood(m) {
+      if (m === moodNow) return;
+      moodNow = m;
+      const day = m === 'day';
+      dome.material.map = skies[m] ?? skies.night; dome.material.needsUpdate = true;
+      stars.visible = m === 'night'; moon.visible = !day;
+      snow.visible = m === 'snownight';
+      moonL.color.set(day ? '#fff2dc' : '#9fb6ff'); moonL.intensity = day ? 2.4 : 1.6;
+      L.hemi.intensity = day ? 1.3 : 0.55; L.hemi.color.set(day ? '#fff6e6' : '#ffe7c4');
+      lamp.intensity = day ? 0 : 14; shade.material.emissiveIntensity = day ? 0 : 0.3;
+      OH.winM.emissiveIntensity = day ? 0 : 1.5;
+      scene.fog.color.set(day ? '#d8ecff' : '#0c1426');
+    },
+    update(t, sh) {
+      if (snow.visible) snow.update(t);
+      if (sh.lamp === false) { lamp.intensity = 0; shade.material.emissiveIntensity = 0; }
+      else if (moodNow !== 'day') { lamp.intensity = 14; shade.material.emissiveIntensity = 0.3; }
+    },
+  };
+};

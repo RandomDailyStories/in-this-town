@@ -78,18 +78,64 @@ const SFX = {
     for (let i = 0; i < o.length; i++) { const t = i / SR, k = t / 2; lp += (0.02 + 0.2 * k) * (n() - lp); o[i] = (lp * 1.4 + Math.sin(2 * Math.PI * (200 + 500 * k * k) * t) * 0.12) * k * k; }
     return o;
   },
+  stomp() { // a giant's footstep: a deep thump and a rumble
+    const o = new Float32Array(Math.round(2.6 * SR)), n = noise(17);
+    let lp = 0;
+    for (let i = 0; i < o.length; i++) {
+      const t = i / SR;
+      lp += 0.012 * (n() - lp);
+      o[i] = (Math.sin(2 * Math.PI * (34 + 30 * Math.exp(-t * 6)) * t) * Math.exp(-t * 3.2) * 1.1 + lp * 4 * Math.exp(-t * 1.4)) * Math.min(1, t * 200);
+    }
+    return o;
+  },
+  tap() { // three taps on window glass
+    const o = new Float32Array(Math.round(1.2 * SR)), n = noise(23);
+    for (const at of [0, 0.3, 0.6]) for (let i = 0; i < 0.12 * SR; i++) {
+      const t = i / SR, j = Math.round(at * SR) + i;
+      o[j] += (Math.sin(2 * Math.PI * 1850 * t) * 0.35 + Math.sin(2 * Math.PI * 3120 * t) * 0.2 + n() * 0.25 * Math.exp(-t * 160)) * Math.exp(-t * 45);
+    }
+    return o;
+  },
+  rumble() { // a long low rumble
+    const o = new Float32Array(Math.round(3.5 * SR)), n = noise(29);
+    let lp = 0;
+    for (let i = 0; i < o.length; i++) { const t = i / SR, env = Math.sin(Math.PI * t / 3.5); lp += 0.006 * (n() - lp); o[i] = (lp * 7 + Math.sin(2 * Math.PI * 41 * t) * 0.25) * env; }
+    return o;
+  },
+  creak() { // a slow wooden creak
+    const o = new Float32Array(Math.round(1.4 * SR)), n = noise(31);
+    let ph = 0;
+    for (let i = 0; i < o.length; i++) {
+      const t = i / SR, f0 = 140 + 60 * Math.sin(t * 2.2);
+      ph += (2 * Math.PI * f0) / SR;
+      const pulse = Math.pow(Math.max(0, Math.sin(ph)), 12);
+      o[i] = (pulse * 0.6 + n() * 0.05) * Math.sin(Math.PI * t / 1.4);
+    }
+    return o;
+  },
   ...A.SFX,
 };
 
 // ---------- 1. voice, exact word times, shot times, the sound track ----------
 async function prepare(ep, wavFile) {
-  const voice = ep.voice ?? DEFAULTS.voice, speed = ep.speed ?? DEFAULTS.speed, pitch = ep.pitch ?? DEFAULTS.pitch;
+  const SPK = DEFAULTS.speakers ?? {};
+  const narrator = { ...(SPK.narrator ?? {}), voice: ep.voice ?? SPK.narrator?.voice ?? DEFAULTS.voice, speed: ep.speed ?? SPK.narrator?.speed ?? DEFAULTS.speed, pitch: ep.pitch ?? SPK.narrator?.pitch ?? DEFAULTS.pitch };
+  // who speaks a shot: the narrator, a cast member (a giant speaks as "giant") or a voice from the catalog
+  const voiceOf = (sh) => {
+    if (!sh.speaker) return narrator;
+    const c = ep.cast?.[sh.speaker];
+    const key = c ? (c.voice ?? (c.kind === 'giant' ? 'giant' : 'narrator')) : sh.speaker;
+    if (key === 'narrator') return narrator;
+    if (!SPK[key]) throw new Error(`unknown speaker "${sh.speaker}"`);
+    return { ...SPK[key] };
+  };
   let t = ep.lead ?? 0.15;
   const parts = [];
   for (const [i, sh] of ep.shots.entries()) {
     sh.start = i === 0 ? 0 : t;
     if (sh.say) {
-      const audio = A.trimSilence(await speak(sh.say, voice, speed, pitch));
+      const v = voiceOf(sh);
+      const audio = A.trimSilence(await speak(sh.say, v.voice, v.speed, v.pitch));
       const dur = audio.length / SR;
       const words = sh.say.split(/\s+/).filter(Boolean).map((w) => ({ text: w, norm: w.toLowerCase().replace(/[^a-z0-9']/g, '') }));
       let ok = false;
@@ -97,7 +143,7 @@ async function prepare(ep, wavFile) {
       if (!ok) words.forEach((w, k) => { w.start = (k / words.length) * dur; w.end = ((k + 1) / words.length) * dur; });
       sh.words = words.map((w) => ({ text: w.text, start: w.start + t, end: w.end + t }));
       parts.push([audio, t]);
-      t += Math.max(dur + (sh.pause ?? 0.12), sh.min ?? 0);
+      t += Math.max(dur + (sh.pause ?? ep.pause ?? DEFAULTS.pause ?? 0.12), sh.min ?? 0);
     } else {
       sh.words = [];
       t += sh.hold ?? 1.2;

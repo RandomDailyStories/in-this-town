@@ -1,0 +1,931 @@
+{
+ "id": "test-the-humming-giant",
+ "status": "test",
+ "title": "In This Town, a GIANT Looks in Every Window at MIDNIGHT",
+ "description": "Grandma's humming kept our street safe for years. Then she lost her voice.",
+ "hashtags": "#inthistown #story #animation #shorts",
+ "seed": 11,
+ "cast": {
+  "hero": {
+   "skin": "#F1C27D",
+   "hair": "messy",
+   "hairColor": "#3B2416",
+   "shirt": "#2F80ED",
+   "logo": "star",
+   "pants": "#2E3A59"
+  },
+  "grandma": {
+   "skin": "#F6D2B0",
+   "hair": "bun",
+   "hairColor": "#D8D8D8",
+   "shirt": "#9B59B6",
+   "logo": "vest",
+   "logoColor": "#5B2C6F",
+   "pants": "#5B4636",
+   "glasses": true
+  },
+  "hobbs": {
+   "skin": "#E0AC69",
+   "hair": "short",
+   "hairColor": "#BDBDBD",
+   "shirt": "#E67E22",
+   "pants": "#3D3D3D",
+   "moustache": true,
+   "glasses": true
+  },
+  "giant": {
+   "kind": "giant",
+   "height": 95,
+   "skin": "#aba69d",
+   "eyes": "#6b3a2e",
+   "mouth": "grin",
+   "build": "thin",
+   "clothes": "rags",
+   "clothesColor": "#4a4038",
+   "hair": "wisps",
+   "hairColor": "#9a968c",
+   "gaunt": 1.3
+  }
+ },
+ "shots": [
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "In this town, a giant looks in every window at midnight.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "wide"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.windowClose"
+   },
+   "sfx": [
+    {
+     "name": "riser",
+     "at": 0,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "It walks down our street and checks every single house.",
+   "actors": [
+    {
+     "who": "giant",
+     "at": [
+      0,
+      0,
+      -125
+     ],
+     "to": [
+      0,
+      0,
+      -100
+     ],
+     "face": 0,
+     "anim": "walk"
+    }
+   ],
+   "camera": {
+    "preset": "town.street"
+   },
+   "sfx": [
+    {
+     "name": "stomp",
+     "at": 0.3,
+     "gain": 0.5
+    },
+    {
+     "name": "stomp",
+     "at": 1.9,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "If your eyes are open, it takes you.",
+   "actors": [
+    {
+     "who": "giant",
+     "at": [
+      -48,
+      0,
+      10
+     ],
+     "face": 90,
+     "anim": "lean",
+     "eyes": "wide"
+    }
+   ],
+   "camera": {
+    "preset": "giant.eye"
+   }
+  },
+  {
+   "set": "town",
+   "mood": "night",
+   "say": "Mister Hobbs stayed up to finish his crossword.",
+   "actors": [
+    {
+     "who": "hobbs",
+     "at": [
+      -8,
+      0,
+      -12
+     ],
+     "face": 0,
+     "anim": "sitHold",
+     "hold": "clipboard",
+     "expr": "determined"
+    }
+   ],
+   "camera": {
+    "preset": "actor.faceSeated",
+    "rel": "hobbs"
+   }
+  },
+  {
+   "set": "town",
+   "mood": "night",
+   "say": "Now he's the giant's bookmark.",
+   "actors": [
+    {
+     "who": "giant",
+     "at": [
+      -50,
+      0,
+      -20
+     ],
+     "face": 90,
+     "anim": "reach"
+    }
+   ],
+   "camera": {
+    "preset": "giant.hand"
+   }
+  },
+  {
+   "set": "town",
+   "mood": "night",
+   "say": "So everybody here is asleep by twelve.",
+   "clock": [
+    11,
+    40
+   ],
+   "actors": [],
+   "camera": {
+    "preset": "town.overview"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "night",
+   "say": "Me too, because my grandma hums.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "smile"
+    },
+    {
+     "who": "grandma",
+     "at": [
+      -2.6,
+      0,
+      -0.5
+     ],
+     "face": -120,
+     "anim": "talk",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.wide"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "night",
+   "say": "Three notes, every night.",
+   "actors": [
+    {
+     "who": "grandma",
+     "at": [
+      -2.6,
+      0,
+      -4.4
+     ],
+     "face": -90,
+     "anim": "talk",
+     "expr": "bliss"
+    }
+   ],
+   "camera": {
+    "preset": "actor.face",
+    "rel": "grandma"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "night",
+   "say": "I'm always asleep before the third one.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "sleepy",
+     "exprs": [
+      [
+       0.6,
+       "bliss"
+      ]
+     ]
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.bed"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "say": "But one winter, grandma caught a cold, and her voice was gone.",
+   "actors": [
+    {
+     "who": "grandma",
+     "at": [
+      -2.6,
+      0,
+      -4.4
+     ],
+     "face": -90,
+     "anim": "idle",
+     "expr": "sad"
+    },
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "worried"
+    }
+   ],
+   "camera": {
+    "preset": "actor.face",
+    "rel": "grandma"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "I lay there with my eyes wide open.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "worried"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.bed"
+   }
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "Eleven fifty nine.",
+   "clock": [
+    11,
+    59
+   ],
+   "clockRun": 0.4,
+   "actors": [],
+   "camera": {
+    "preset": "town.clock"
+   }
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "The whole street shook.",
+   "actors": [
+    {
+     "who": "giant",
+     "at": [
+      0,
+      0,
+      -95
+     ],
+     "to": [
+      0,
+      0,
+      -70
+     ],
+     "face": 0,
+     "anim": "stomp"
+    }
+   ],
+   "camera": {
+    "preset": "town.street",
+    "shake": 0.35
+   },
+   "sfx": [
+    {
+     "name": "stomp",
+     "at": 0.1
+    },
+    {
+     "name": "stomp",
+     "at": 1.1
+    }
+   ]
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "Then my window went dark.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "surprised"
+    },
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      12,
+      6.1,
+      -16
+     ],
+     "headTo": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.fromBed"
+   },
+   "sfx": [
+    {
+     "name": "creak",
+     "at": 0.2,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "It was looking right at me.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "wide"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.windowClose"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "I couldn't shut my eyes. I tried.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "surprised"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.bed"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "Then I saw its eyes were red and tired,",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "sleepy"
+    }
+   ],
+   "camera": {
+    "preset": "giant.eye"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "like it hadn't slept in years.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "sleepy"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.window"
+   }
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "Every night, it stopped at our house first.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "rel": "#home",
+     "headAt": [
+      3.5,
+      8.4,
+      3.2
+     ],
+     "face": 180,
+     "eyes": "sleepy"
+    }
+   ],
+   "camera": {
+    "rel": "#home",
+    "from": [
+     -10,
+     1.6,
+     1.5
+    ],
+    "to": [
+     -9,
+     1.8,
+     1.8
+    ],
+    "look": [
+     3.5,
+     9,
+     3
+    ],
+    "fov": 62
+   }
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "It wasn't hunting. It was listening.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "rel": "#home",
+     "headAt": [
+      3.5,
+      8.4,
+      3.2
+     ],
+     "face": 180,
+     "eyes": "closed"
+    }
+   ],
+   "camera": {
+    "rel": "#home",
+    "from": [
+     8,
+     8.6,
+     -0.2
+    ],
+    "to": [
+     7.5,
+     8.7,
+     0.1
+    ],
+    "look": [
+     3.5,
+     8.6,
+     3.2
+    ],
+    "fov": 55
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "So I sat up, and I hummed.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      0.35,
+      -3.8
+     ],
+     "face": 0,
+     "anim": "sit",
+     "seat": 2.4,
+     "expr": "determined"
+    },
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "sleepy",
+     "gaze": "@hero.head"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.wide"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "One. Two. Three.",
+   "pause": 0.4,
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "squint"
+    }
+   ],
+   "camera": {
+    "preset": "giant.faceClose"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "Its eyes slowly closed.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "headTo": [
+      2,
+      5.6,
+      -14.6
+     ],
+     "face": 0,
+     "eyes": "closed"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.windowClose"
+   }
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "It lay down in the field behind our house,",
+   "actors": [
+    {
+     "who": "giant",
+     "at": [
+      45,
+      0,
+      80
+     ],
+     "face": 0,
+     "anim": "lie"
+    }
+   ],
+   "camera": {
+    "from": [
+     20,
+     45,
+     110
+    ],
+    "to": [
+     18,
+     42,
+     104
+    ],
+    "look": [
+     42,
+     0,
+     30
+    ],
+    "fov": 55
+   }
+  },
+  {
+   "set": "town",
+   "mood": "snownight",
+   "say": "and it snored so loud the snow slid off the roofs.",
+   "actors": [
+    {
+     "who": "giant",
+     "at": [
+      45,
+      0,
+      80
+     ],
+     "face": 0,
+     "anim": "sleep"
+    }
+   ],
+   "camera": {
+    "from": [
+     30,
+     12,
+     70
+    ],
+    "to": [
+     29,
+     14,
+     66
+    ],
+    "look": [
+     45,
+     5,
+     20
+    ],
+    "fov": 58
+   },
+   "sfx": [
+    {
+     "name": "rumble",
+     "at": 0.2,
+     "gain": 0.7
+    }
+   ]
+  },
+  {
+   "set": "bedroom",
+   "mood": "day",
+   "say": "Now grandma's better, and I hum for her too.",
+   "actors": [
+    {
+     "who": "grandma",
+     "at": [
+      0.6,
+      0,
+      -5.4
+     ],
+     "face": 160,
+     "anim": "idle",
+     "expr": "happy"
+    },
+    {
+     "who": "hero",
+     "at": [
+      3.6,
+      0,
+      -5.4
+     ],
+     "face": 200,
+     "anim": "idle",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "from": [
+     2.4,
+     5.2,
+     6.5
+    ],
+    "to": [
+     2.2,
+     5,
+     5.5
+    ],
+    "look": [
+     2.1,
+     4.2,
+     -5
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "set": "town",
+   "mood": "snow",
+   "say": "Then I hum for the hill out back.",
+   "actors": [
+    {
+     "who": "giant",
+     "at": [
+      45,
+      0,
+      80
+     ],
+     "face": 0,
+     "anim": "sleep"
+    }
+   ],
+   "camera": {
+    "from": [
+     20,
+     165,
+     40
+    ],
+    "to": [
+     20,
+     150,
+     34
+    ],
+    "look": [
+     22,
+     0,
+     10
+    ],
+    "fov": 60
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "Last night, I forgot.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "neutral"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.bed"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "At midnight, I heard humming outside.",
+   "actors": [
+    {
+     "who": "hero",
+     "at": [
+      -6.2,
+      2.9,
+      -2
+     ],
+     "face": 0,
+     "anim": "lie",
+     "expr": "worried"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.fromBed"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "speaker": "giant",
+   "say": "Hmm. Hmm. Hmm.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "closed"
+    }
+   ],
+   "camera": {
+    "preset": "bedroom.windowClose"
+   }
+  },
+  {
+   "set": "bedroom",
+   "mood": "snownight",
+   "lamp": false,
+   "say": "It wasn't grandma.",
+   "actors": [
+    {
+     "who": "giant",
+     "anim": "peek",
+     "headAt": [
+      2,
+      6.1,
+      -14
+     ],
+     "face": 0,
+     "eyes": "wide",
+     "mouthOpen": 0.2
+    }
+   ],
+   "camera": {
+    "preset": "giant.faceClose"
+   },
+   "sfx": [
+    {
+     "name": "boom",
+     "at": 0,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "tail": 1.4
+}

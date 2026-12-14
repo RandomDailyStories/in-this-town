@@ -320,7 +320,7 @@ export function makeProp(kind) {
 
 export function makeActor(look = {}) {
   const L = { skin: '#F1C27D', hair: 'short', hairColor: '#3B2416', shirt: '#2F80ED', pants: '#2E3A59', shoes: '#eeeeee', logo: null, logoColor: '#ffffff', ...look };
-  const root = new THREE.Group();
+  const root = new THREE.Group(); root.rotation.order = 'YXZ';
   const hips = new THREE.Group(); hips.position.y = 1.9; root.add(hips);
   const shirtM = mat(L.shirt, { rough: 0.65 });
   const frontM = L.logo ? new THREE.MeshStandardMaterial({ map: shirtTex(L), roughness: 0.65 }) : shirtM;
@@ -462,6 +462,20 @@ export function poseActor(a, anim, t, spec = {}) {
     case 'wave': relaxed(); a.armR.rotation.z = -2.6 + 0.3 * Math.sin(T * 8); break;
     case 'cheer': a.armL.rotation.z = 2.7 + 0.2 * Math.sin(T * 9); a.armR.rotation.z = -2.7 - 0.2 * Math.sin(T * 9); a.hips.position.y += Math.abs(Math.sin(T * 6)) * 0.3; break;
     case 'lean': relaxed(); a.hips.rotation.z = 0.06; a.armL.rotation.z = 0.15; break;
+    case 'lie': // on the back, as in bed (the feet at 'at', the head towards -z of the facing)
+      a.root.rotation.x = -Math.PI / 2;
+      a.armL.rotation.z = 0.08; a.armR.rotation.z = -0.08;
+      a.hips.position.y += 0.02 * Math.sin(T * 1.4);
+      a.neck.rotation.x = -0.15 + (spec.headPitch != null ? 0 : 0);
+      break;
+    case 'hide': { // crouched small, arms around the knees
+      a.root.position.y -= 1.0;
+      a.legL.rotation.x = a.legR.rotation.x = -1.2;
+      a.hips.position.y -= 0.0; a.hips.rotation.x = 0.5;
+      a.armL.rotation.x = a.armR.rotation.x = -1.1; a.armL.rotation.z = -0.3; a.armR.rotation.z = 0.3;
+      a.neck.rotation.x = 0.2 + 0.03 * Math.sin(T * 6);
+      break;
+    }
     default: relaxed(); a.neck.rotation.y = Math.sin(T * 0.7) * 0.12;
   }
   look();

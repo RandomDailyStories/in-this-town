@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SETS } from './sets.js';
 import { makeActor, poseActor, makeProp, clamp, lerp, smooth } from './kit.js';
+import { makeGiant, poseGiant, aimGiant } from './giant.js';
 
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const EASE = { linear: (t) => t, inout: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), out: (t) => 1 - Math.pow(1 - t, 3), in: (t) => t * t * t, smooth };
@@ -23,7 +24,11 @@ window.setup = async (ep, opt) => {
     if (!c.preset) continue;
     const p = opt.presets?.[c.preset];
     if (!p) throw new Error(`unknown camera preset "${c.preset}"`);
-    sh.camera = JSON.parse(JSON.stringify({ ...p, ...c }).replaceAll('@SELF', `@${c.rel ?? p.rel ?? ''}`));
+    const giant = c.giant ?? Object.keys(ep.cast ?? {}).find((k) => ep.cast[k].kind === 'giant') ?? '';
+    const self = (c.rel ?? '').split('.')[0];
+    const merged = { ...p, ...c };
+    if (p.rel && /SELF|GIANT/.test(p.rel)) merged.rel = p.rel; // the preset says which part to film
+    sh.camera = JSON.parse(JSON.stringify(merged).replaceAll('SELF', self).replaceAll('GIANT', giant));
   }
   await Promise.all(['CapFont', 'CapSans', 'Hand'].map((f) => document.fonts.load(`64px ${f}`)));
   const r = S.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -56,7 +61,7 @@ window.setup = async (ep, opt) => {
     if (S.cast[key]) continue;
     const look = ep.cast?.[spec.who];
     if (!look) throw new Error(`no look for cast member "${spec.who}"`);
-    const a = makeActor(look);
+    const a = look.kind === 'giant' ? makeGiant({ seed: Object.keys(ep.cast).indexOf(spec.who), ...look }) : makeActor(look);
     a.root.visible = false;
     S.sets[sh.set].scene.add(a.root);
     S.cast[key] = a;
@@ -73,7 +78,11 @@ window.setup = async (ep, opt) => {
   S.out = document.createElement('canvas');
   S.out.width = S.W; S.out.height = S.H;
   S.ctx = S.out.getContext('2d');
-  for (const set of Object.values(S.sets)) r.compile(set.scene, S.camera);
+  for (const set of Object.values(S.sets)) {
+    set.fillLight = new THREE.DirectionalLight('#b8c6e6', 0);
+    set.scene.add(set.fillLight, set.fillLight.target);
+    r.compile(set.scene, S.camera);
+  }
   const gl = r.getContext();
   const dbg = gl.getExtension('WEBGL_debug_renderer_info');
   return { renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) };
@@ -94,16 +103,20 @@ function frameOf(rel, set) {
     if (!an) throw new Error(`unknown anchor ${rel}`);
     return { pos: V(an.pos), yaw: (an.yaw ?? 0) * Math.PI / 180 };
   }
-  const a = S.cast[`${S.cur.set}:${rel}`];
-  if (!a) throw new Error(`camera rel: no actor ${rel} in this shot`);
-  return { pos: a.root.position.clone().setY(S.cur._ground?.[rel] ?? a.root.position.y), yaw: a.root.rotation.y };
+  const [who, part] = rel.split('.');
+  const a = S.cast[`${S.cur.set}:${who}`];
+  if (!a) throw new Error(`camera rel: no actor ${who} in this shot`);
+  if (part) return { pos: resolvePoint(`@${rel}`, set), yaw: a.root.rotation.y, scale: a.scale ?? 1 };
+  return { pos: a.root.position.clone().setY(S.cur._ground?.[rel] ?? a.root.position.y), yaw: a.root.rotation.y, scale: a.scale ?? 1 };
 }
-const toWorld = (off, fr) => (fr ? V(off).applyAxisAngle(Y, fr.yaw).add(fr.pos) : V(off));
+const toWorld = (off, fr, k = 1) => (fr ? V(off).multiplyScalar(k).applyAxisAngle(Y, fr.yaw).add(fr.pos) : V(off));
 
 function resolvePoint(p, set) {
   if (typeof p === 'string' && p.startsWith('@')) {
     const [who, part] = p.slice(1).split('.');
     const a = S.cast[`${S.cur.set}:${who}`];
+    if (!a) throw new Error(`no actor ${who} in this shot`);
+    if (a.point) return a.point(part);
     a.root.updateMatrixWorld(true);
     const v = new THREE.Vector3();
     (part === 'hand' ? a.handR : part === 'head' ? a.neck : a.root).getWorldPosition(v);
@@ -119,6 +132,7 @@ function placeActor(a, spec, set, lt, u) {
   const m0 = spec.move?.[0] ?? 0, m1 = spec.move?.[1] ?? 1;
   const mu = (spec.easeMove ? EASE.inout : EASE.linear)(clamp((u - m0) / Math.max(1e-6, m1 - m0)));
   let pos, yaw = (spec.face ?? 0) * Math.PI / 180;
+  const relFrame = spec.rel ? frameOf(spec.rel, set) : null;
   if (spec.rel) {
     const fr = frameOf(spec.rel, set);
     spec = { ...spec, rel: null, at: toWorld(spec.at ?? [0, 0, 0], fr).toArray(), to: spec.to && toWorld(spec.to, fr).toArray(), face: spec.face != null ? spec.face + fr.yaw * 180 / Math.PI : null };
@@ -134,6 +148,17 @@ function placeActor(a, spec, set, lt, u) {
   const moving = (spec.to || spec.path) && u > m0 && u < m1;
   const anim = moving ? (spec.anim ?? 'walk') : (spec.still ?? (spec.to || spec.path ? 'idle' : spec.anim ?? 'idle'));
   S.cur._ground[spec.who] = pos.y;
+  if (a.isGiant) {
+    poseGiant(a, anim, lt + (spec.phase ?? 0), { ...spec, talk: spec.talk ?? (S.cur.speaker === spec.who) });
+    if (spec.headAt) { // put the giant where its face lands on this spot (a window, a roof...)
+      const fr = relFrame;
+      a.root.updateMatrixWorld(true);
+      const h = spec.headTo ? spec.headAt.map((x, i) => lerp(x, spec.headTo[i], mu)) : spec.headAt;
+      a.root.position.add(toWorld(h, fr).sub(a.point('face')));
+    }
+    a._spec = spec;
+    return;
+  }
   poseActor(a, anim, lt + (spec.phase ?? 0), spec);
   let e = spec.expr ?? 'smile';
   for (const [at, ex] of spec.exprs ?? []) if (u >= at) e = ex;
@@ -144,18 +169,20 @@ function placeActor(a, spec, set, lt, u) {
 function applyCamera(c, u, lt, set) {
   const e = (EASE[c.ease ?? 'inout'] ?? EASE.inout)(u);
   const fr = frameOf(c.rel, set);
+  const k = c.scaled && fr?.scale ? fr.scale : 1;
+  const pt = (p) => (typeof p === 'string' ? resolvePoint(p, set) : toWorld(p, fr, k));
   let pos, look;
   if (c.orbit) {
     const o = c.orbit, ang = lerp(o.a0, o.a1 ?? o.a0, e) * Math.PI / 180, rad = lerp(o.r0, o.r1 ?? o.r0, e), y = lerp(o.y0, o.y1 ?? o.y0, e);
-    pos = toWorld([Math.sin(ang) * rad, y, Math.cos(ang) * rad], fr ?? { pos: V(o.center ?? [0, 0, 0]), yaw: 0 });
-    if (fr && o.center) pos.add(V(o.center).applyAxisAngle(Y, fr.yaw));
-    look = toWorld(c.look ?? o.center ?? [0, 0, 0], fr);
-    if (c.lookTo) look.lerp(toWorld(c.lookTo, fr), e);
+    pos = toWorld([Math.sin(ang) * rad, y, Math.cos(ang) * rad], fr ?? { pos: V(o.center ?? [0, 0, 0]), yaw: 0 }, k);
+    if (fr && o.center) pos.add(V(o.center).multiplyScalar(k).applyAxisAngle(Y, fr.yaw));
+    look = pt(c.look ?? o.center ?? [0, 0, 0]);
+    if (c.lookTo) look.lerp(pt(c.lookTo), e);
   } else {
-    pos = toWorld(c.from, fr).lerp(toWorld(c.to ?? c.from, fr), e);
-    look = toWorld(c.look, fr).lerp(toWorld(c.lookTo ?? c.look, fr), e);
+    pos = toWorld(c.from, fr, k).lerp(toWorld(c.to ?? c.from, fr, k), e);
+    look = pt(c.look).lerp(pt(c.lookTo ?? c.look), e);
   }
-  const amp = c.shake ?? 0.04;
+  const amp = (c.shake ?? 0.04) * (c.scaled ? Math.max(1, k * 3) : 1);
   pos.x += amp * (Math.sin(lt * 1.3) * 0.6 + Math.sin(lt * 2.9 + 1) * 0.4);
   pos.y += amp * (Math.sin(lt * 1.1 + 2) * 0.6 + Math.sin(lt * 3.7) * 0.3);
   S.camera.position.copy(pos);
@@ -197,6 +224,15 @@ window.frame = (t, quality = 0.92) => {
   for (const spec of sh.actors ?? []) placeActor(S.cast[`${sh.set}:${spec.who}`], spec, set, lt, u);
   placeProps(i, sh, set, lt, u);
   applyCamera(sh.camera, u, lt, set);
+  set.fillLight.position.copy(S.camera.position);
+  set.fillLight.target.position.copy(S.look);
+  set.fillLight.intensity = sh.fill ?? set.fill?.(sh.mood ?? 'day') ?? 0;
+  for (const spec of sh.actors ?? []) {
+    const a = S.cast[`${sh.set}:${spec.who}`];
+    if (!a.isGiant) continue;
+    const target = (x) => (x == null || x === false ? null : x === 'camera' ? S.camera.position : typeof x === 'string' ? resolvePoint(x, set) : V(x));
+    aimGiant(a, target(spec.lookAt), target(spec.gaze ?? spec.lookAt ?? 'camera'));
+  }
 
   S.renderPass.scene = set.scene;
   S.bokeh.scene = set.scene;

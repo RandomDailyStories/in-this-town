@@ -4,9 +4,10 @@ You are the daily writer. Each run you write **one new episode** as `episodes/<Y
 
 ## Read first
 1. `renderer/catalog.json`: the only sets, places, camera presets, poses, faces, props and sounds that exist. Anything not listed there can't be drawn.
-2. `episodes/test-the-big-door.json`: a complete, working episode. Copy its shape.
+2. `episodes/test-the-humming-giant.json`: a complete, working giant episode (town, bedroom, giant at the window, the giant speaking). Copy its shape.
 3. `playbook.md`: what gets these stories millions of views. Follow it.
 4. `ledger.json`: what has already aired. Never repeat a town idea.
+5. `ideas.md`: the story ideas the owner picked. Write the next one that is not done yet.
 
 ## The story
 `playbook.md` explains each of these rules, with numbers.
@@ -46,12 +47,18 @@ You are the daily writer. Each run you write **one new episode** as `episodes/<Y
   - You can override any preset field, for example `"fov"`.
 - **Actors:** put them at the catalog's `places`. A walking actor has `"at"` and `"to"`. A sitting actor uses a `sit*` pose at a seat.
 - **Faces:** set an `expr` on every main actor in every shot. `exprs: [[0.4, "surprised"]]` changes the face during the shot.
-- **Sounds:** use them on big moments only: `knock`, `clank`, `boom`, `birds`, `riser`.
-- **Moods:** `"mood": "night"` (shaft) and `"mood": "sunset"` (outside) change the light.
+- **The giant:** add it to `cast` with `"kind": "giant"` and give it its own look (see `giant` in the catalog: height, skin, eyes, mouth, build, clothes, hat, hair).
+  - Shot 1 shows it. Use `giant.*` cameras for it: `giant.face`, `giant.faceClose`, `giant.eye`, `giant.faceLow`, `giant.full`, `giant.feet`, `giant.rise`, `giant.hand`, `giant.behind`, `giant.orbit`.
+  - Show its size next to people: `actor.upAtGiant` and `actor.giantBehind` (with `"rel": "<the kid>"`), the street, the roofs, the window.
+  - `"headAt"` puts its face exactly on a spot (a window, over a roof). Its eyes follow the camera unless `"gaze"` says otherwise.
+  - It can speak: give the shot `"speaker": "<the giant>"`. Keep its lines short and odd. Kids and grown-ups can speak too (`"speaker": "girl"` and the other voices in the catalog).
+- **Places for giant stories:** `town` (the street, the square, the clock tower, the fields, the beach and the sea) and `bedroom` (the bed, the window). The older sets (shaft, cafe, classroom, vault, outside) still work.
+- **Sounds:** use them on big moments only: `stomp` (a giant's step), `tap` (on glass), `rumble`, `creak`, `knock`, `clank`, `boom`, `birds`, `riser`.
+- **Moods:** town: day, sunset, night, snow, snownight. Bedroom: night, day, snownight (`"lamp": false` turns the lamp off). The clock tower shows `"clock": [h, m]`.
 - **Cast:** describe each character once in `cast` with catalog colours and styles. The hero keeps the same look in every episode.
 - **No fitting place?** Use the five sets creatively. The shaft can be any tower, mine or city, and the cafe any hall. Then add a line to `requests.md` saying which new set would have helped. A person builds new sets.
 
 ## Finish
 1. Run `node ci/validate.mjs episodes/<your file>.json` and fix every ✗.
-2. Set `"status": "ready"`, or `"draft"` if you are unsure. Drafts are never published. While the catalog has no monster, every episode stays `draft`.
+2. Set `"status": "ready"`, or `"draft"` if you are unsure. Drafts are never published.
 3. Commit with the message `brain: <date> <title>` and push to `main`.

@@ -141,24 +141,22 @@ The flop with the same title opening ("In This Town, Someone SECRETLY Turns Into
    - 300–380 words, 2:00–2:30.
    - 45–60 shots, one per sentence or half sentence.
 
-### What the renderer needs before it can make these
+### What the renderer has for these (built 2026-12-14)
 
-Ordered by impact:
-1. **A giant monster model.** We have none, and it is the single biggest factor.
-   - It needs a tall body and a detailed, uncanny face: pale, huge eyes, a grin, cracked skin. Its look must be changeable per story.
-   - Poses: stand, walk, lean down, peek in a window, freeze, sit or curl up (a "hill"), point.
-   - It must be 30–100× an actor's height and render well in the cloud.
-2. **Scale camera presets:**
-   - looking up at the giant from the street
-   - the giant's face in a window behind an actor
-   - the giant's hand over the roofs
-   - an aerial view
-3. **Outdoor sets:**
-   - a town street (day, night, snow)
-   - a bedroom with a window
-   - a coast with the sea
-4. **A second voice** for the monster's lines.
-5. **A slower narration pace** (about 2.6–2.8 words/s) for the calm storyteller feel.
-6. **Snow and weather.**
+1. **A giant** (`renderer/web/giant.js`), our own design:
+   - a sculpted pale face with a grin, glossy eyes that follow the camera, eyelids that blink
+   - a bony jointed body with long fingers
+   - looks that change per story: height, skin, eyes, mouth, build, clothes, hat, hair
+   - poses: walk, stomp, freeze, lean, peek, reach, tap, grab, crouch, sit, lie, laugh, point, cover
+   - its face can be put exactly on a spot, such as a window
+2. **Scale cameras:** `giant.face`, `giant.eye`, `giant.faceLow`, `giant.full`, `giant.feet`, `giant.rise`, `giant.hand`, `giant.behind`, `giant.orbit`, `actor.upAtGiant`, `actor.giantBehind`.
+3. **Places:**
+   - `town`: a street, a square with a clock tower and a well, fields, a beach and the sea; day, sunset, night and snow
+   - `bedroom`: a bed, a lamp, and a big window a giant can look in
+4. **Voices:** the giant speaks in a deep, slow voice; there are also kid and grown-up voices.
+5. **Narration pace:** about 2.8 words a second, with short pauses between lines.
+6. **Snow,** plus giant sounds: `stomp`, `tap`, `rumble`, `creak`.
 
-Until 1–3 exist, the writer cannot follow rule 1, so episodes stay `draft`.
+**Still missing,** as `requests.md` lines when a story needs them:
+- more places (a school, a forest, a farm, a harbour)
+- props in a giant's hand
