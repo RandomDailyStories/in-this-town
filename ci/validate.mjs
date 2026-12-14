@@ -76,6 +76,8 @@ export function validateEpisode(file) {
     if (!['room', 'outdoor', 'space', 'sky'].includes(d.kind)) errors.push(`places.${k}.kind must be room, outdoor, space or sky`);
     if (d.kind === 'room' && !(Array.isArray(d.size) && d.size.length === 3)) errors.push(`places.${k}.size must be [width, height, depth] for a room`);
     checkParts(d.items ?? [], `places.${k}.items`, prefabs, errors);
+    for (const sc of d.scatter ?? []) if (!prefabs[sc.p]) errors.push(`places.${k}.scatter: unknown prefab "${sc.p}"`);
+    for (const ex of d.extras ?? []) if (ex.anim && !CAT.anims.includes(ex.anim)) errors.push(`places.${k}.extras: "${ex.anim}" is not a pose`);
     for (const [sp, v] of Object.entries(d.spots ?? {})) if (!isVec(v.at)) errors.push(`places.${k}.spots.${sp}.at must be [x, y, z]`);
   }
 
@@ -153,7 +155,15 @@ export function validateEpisode(file) {
       if (c.preset?.startsWith('actor.') && !c.rel) errors.push(`${at}: preset ${c.preset} needs "rel": the actor it films`);
     }
     for (const p of sh.props ?? []) if (!CAT.props.includes(p.kind)) errors.push(`${at}: loose prop "${p.kind}" is not a prop`);
-    for (const s of sh.sfx ?? []) if (!CAT.sfx.includes(s.name)) errors.push(`${at}: sound "${s.name}" is not one of ${CAT.sfx.join(', ')}`);
+    for (const s of sh.sfx ?? []) {
+      if (s.text != null) { if (s.speaker != null && !cast[s.speaker] && !CAT.defaults.speakers[s.speaker]) errors.push(`${at}: sound speaker "${s.speaker}" is not in cast or a catalog voice`); }
+      else if (!CAT.sfx.includes(s.name)) errors.push(`${at}: sound "${s.name}" is not one of ${CAT.sfx.join(', ')}`);
+    }
+    for (const x of sh.fx ?? []) {
+      if (!['spray', 'poof', 'sparkles', 'confetti', 'smoke'].includes(x.kind)) errors.push(`${at}: effect "${x.kind}" is not one of spray, poof, sparkles, confetti, smoke`);
+      if (x.who != null && !here.has(x.who)) errors.push(`${at}: effect on "${x.who}", who is not in this shot`);
+      if (x.who == null && !isVec(x.at)) errors.push(`${at}: an effect needs "who" or "at"`);
+    }
     if (sh.door && sh.place == null && !['vault', 'outside'].includes(sh.set)) errors.push(`${at}: "door" only works in the vault and outside`);
     if (sh.speaker != null && !cast[sh.speaker] && !CAT.defaults.speakers[sh.speaker]) errors.push(`${at}: speaker "${sh.speaker}" is not in cast or a catalog voice`);
     if (sh.speaker != null && sh.say == null) errors.push(`${at}: a speaker needs a "say" line`);

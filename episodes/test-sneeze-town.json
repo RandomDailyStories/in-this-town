@@ -14,7 +14,8 @@
    "shirt": "#2F80ED",
    "logo": "number",
    "num": 7,
-   "pants": "#2E3A59"
+   "pants": "#2E3A59",
+   "voice": "narrator"
   },
   "mia": {
    "skin": "#F1C27D",
@@ -22,7 +23,8 @@
    "hairColor": "#6B3E1F",
    "shirt": "#EC87C0",
    "logo": "heart",
-   "pants": "#6C7A89"
+   "pants": "#6C7A89",
+   "voice": "girl"
   },
   "mum": {
    "skin": "#F1C27D",
@@ -48,7 +50,8 @@
    "logo": "pocket",
    "pants": "#5B4636",
    "glasses": true,
-   "moustache": true
+   "moustache": true,
+   "helmet": true
   },
   "shopkeeper": {
    "skin": "#8D5524",
@@ -64,26 +67,71 @@
   {
    "place": "kitchen",
    "say": "In this town, every time you sneeze, you teleport somewhere random.",
-   "fadeOut": [
-    "#ffffff",
-    0.25
-   ],
    "actors": [
     {
      "who": "leo",
      "at": "#table",
-     "anim": "shrug",
-     "expr": "surprised"
+     "anim": "sneeze",
+     "cue": {
+      "word": "teleport",
+      "offset": 1.7
+     },
+     "expr": "neutral"
     }
    ],
    "camera": {
     "shot": "medium",
     "on": "leo"
+   }
+  },
+  {
+   "place": "kitchen",
+   "speaker": "leo",
+   "say": "Ah... ACHOO!",
+   "fadeOut": [
+    "#ffffff",
+    0.3
+   ],
+   "min": 1.9,
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#table",
+     "anim": "sneeze",
+     "cueWord": "ACHOO",
+     "vanish": {
+      "word": "ACHOO",
+      "offset": 0.45
+     }
+    }
+   ],
+   "fx": [
+    {
+     "kind": "spray",
+     "who": "leo",
+     "t": {
+      "word": "ACHOO"
+     }
+    },
+    {
+     "kind": "poof",
+     "who": "leo",
+     "t": {
+      "word": "ACHOO",
+      "offset": 0.3
+     }
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "leo",
+    "move": "static"
    },
    "sfx": [
     {
-     "name": "whoosh",
-     "at": 2.6
+     "name": "pop",
+     "word": "ACHOO",
+     "offset": 0.35
     }
    ]
   },
@@ -98,15 +146,29 @@
     {
      "who": "leo",
      "at": "#peak",
-     "anim": "idle",
+     "anim": "shrug",
+     "cue": 1.4,
      "expr": "neutral"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "poof",
+     "who": "leo",
+     "t": 0
     }
    ],
    "camera": {
     "shot": "wide",
     "on": "leo",
     "move": "out"
-   }
+   },
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0.05
+    }
+   ]
   },
   {
    "place": "schoolRoom",
@@ -115,14 +177,42 @@
     {
      "who": "teacher",
      "at": "#teacher",
-     "anim": "point",
-     "expr": "neutral"
+     "anim": "sneeze",
+     "cueWord": "test",
+     "vanish": {
+      "word": "test",
+      "offset": 0.35
+     }
+    }
+   ],
+   "fx": [
+    {
+     "kind": "spray",
+     "who": "teacher",
+     "t": {
+      "word": "test"
+     }
+    },
+    {
+     "kind": "poof",
+     "who": "teacher",
+     "t": {
+      "word": "test",
+      "offset": 0.25
+     }
     }
    ],
    "camera": {
     "shot": "medium",
     "on": "teacher"
-   }
+   },
+   "sfx": [
+    {
+     "name": "pop",
+     "word": "test",
+     "offset": 0.3
+    }
+   ]
   },
   {
    "place": "beach",
@@ -130,13 +220,13 @@
    "actors": [
     {
      "who": "teacher",
-     "at": "#sand",
+     "at": "#umbrella",
      "anim": "cheer",
      "expr": "bliss"
     }
    ],
    "camera": {
-    "shot": "full",
+    "shot": "wide",
     "on": "teacher"
    },
    "sfx": [
@@ -153,7 +243,7 @@
    "actors": [
     {
      "who": "teacher",
-     "at": "#sand",
+     "at": "#umbrella",
      "anim": "idle",
      "expr": "happy"
     }
@@ -169,12 +259,7 @@
    "actors": [
     {
      "who": "grandpa",
-     "at": [
-      -4,
-      0,
-      -4
-     ],
-     "face": 160,
+     "at": "#ground",
      "anim": "wave",
      "expr": "happy"
     }
@@ -190,19 +275,18 @@
    "actors": [
     {
      "who": "grandpa",
-     "at": [
-      -4,
-      0,
-      -4
-     ],
-     "face": 160,
+     "at": "#ground",
+     "face": 200,
      "anim": "talk",
      "expr": "smile"
     }
    ],
    "camera": {
-    "shot": "close",
-    "on": "grandpa"
+    "shot": "two",
+    "on": [
+     "grandpa",
+     "pizza"
+    ]
    }
   },
   {
@@ -234,7 +318,14 @@
    ],
    "camera": {
     "shot": "establish"
-   }
+   },
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 1.2,
+     "gain": 0.4
+    }
+   ]
   },
   {
    "place": "kidsRoom",
@@ -257,6 +348,7 @@
    "place": "kidsRoom",
    "mood": "day",
    "say": "Forty sneezes a day.",
+   "min": 2.2,
    "fadeOut": [
     "#ffffff",
     0.2
@@ -265,8 +357,21 @@
     {
      "who": "mia",
      "at": "#middle",
-     "anim": "shrug",
-     "expr": "worried"
+     "anim": "sneeze",
+     "cue": 1.2,
+     "vanish": 1.55
+    }
+   ],
+   "fx": [
+    {
+     "kind": "spray",
+     "who": "mia",
+     "t": 1.2
+    },
+    {
+     "kind": "poof",
+     "who": "mia",
+     "t": 1.45
     }
    ],
    "camera": {
@@ -275,8 +380,13 @@
    },
    "sfx": [
     {
+     "text": "Achoo!",
+     "speaker": "girl",
+     "at": 1.05
+    },
+    {
      "name": "pop",
-     "at": 1
+     "at": 1.5
     }
    ]
   },
@@ -297,13 +407,20 @@
     {
      "who": "mum",
      "at": [
-      6,
+      7,
       0,
-      10
+      11
      ],
-     "face": -120,
+     "face": -130,
      "anim": "point",
      "expr": "worried"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "poof",
+     "who": "mia",
+     "t": 0
     }
    ],
    "camera": {
@@ -329,6 +446,13 @@
      "expr": "surprised"
     }
    ],
+   "fx": [
+    {
+     "kind": "poof",
+     "who": "mia",
+     "t": 0
+    }
+   ],
    "camera": {
     "shot": "full",
     "on": "mia"
@@ -347,6 +471,23 @@
      "at": "#crystals",
      "anim": "lookUp",
      "expr": "surprised"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "poof",
+     "who": "mia",
+     "t": 0
+    },
+    {
+     "kind": "sparkles",
+     "at": [
+      -8,
+      2.5,
+      -8
+     ],
+     "t": 0.3,
+     "dur": 2.5
     }
    ],
    "camera": {
@@ -381,8 +522,7 @@
      "who": "leo",
      "at": "#desk",
      "anim": "idle",
-     "expr": "determined",
-     "headPitch": 20
+     "expr": "determined"
     }
    ],
    "camera": {
@@ -406,12 +546,20 @@
    "camera": {
     "shot": "close",
     "on": "leo"
-   }
+   },
+   "sfx": [
+    {
+     "name": "ding",
+     "word": "wherever",
+     "gain": 0.45
+    }
+   ]
   },
   {
    "place": "kidsRoom",
    "mood": "night",
    "say": "And that night, Mia was staring at the moon.",
+   "min": 3.6,
    "fadeOut": [
     "#ffffff",
     0.25
@@ -420,8 +568,17 @@
     {
      "who": "mia",
      "at": "#window",
-     "anim": "lookUp",
+     "anim": "sneeze",
+     "cue": 3,
+     "vanish": 3.3,
      "expr": "bliss"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "poof",
+     "who": "mia",
+     "t": 3.2
     }
    ],
    "camera": {
@@ -435,8 +592,13 @@
    },
    "sfx": [
     {
+     "text": "Achoo!",
+     "speaker": "girl",
+     "at": 2.85
+    },
+    {
      "name": "whoosh",
-     "at": 2
+     "at": 3.25
     }
    ]
   },
@@ -447,28 +609,33 @@
     "#ffffff",
     0.3
    ],
+   "min": 1.8,
    "actors": [
     {
      "who": "mia",
      "at": [
+      1,
       0,
-      0,
-      2
+      4
      ],
      "face": 200,
      "anim": "shrug",
+     "cue": 0.6,
      "expr": "surprised"
     },
     {
      "who": "grandpa",
-     "at": [
-      -4,
-      0,
-      -4
-     ],
-     "face": 120,
+     "at": "#ground",
+     "face": 30,
      "anim": "wave",
      "expr": "happy"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "poof",
+     "who": "mia",
+     "t": 0
     }
    ],
    "camera": {
@@ -507,6 +674,7 @@
    "place": "kidsRoom",
    "mood": "night",
    "say": "I thought about Mia as hard as I could, and I sniffed.",
+   "min": 2.9,
    "fadeOut": [
     "#ffffff",
     0.2
@@ -515,8 +683,30 @@
     {
      "who": "leo",
      "at": "#middle",
-     "anim": "breathe",
+     "anim": "sneeze",
+     "cueWord": "sniffed",
+     "vanish": {
+      "word": "sniffed",
+      "offset": 0.4
+     },
      "expr": "determined"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "spray",
+     "who": "leo",
+     "t": {
+      "word": "sniffed"
+     }
+    },
+    {
+     "kind": "poof",
+     "who": "leo",
+     "t": {
+      "word": "sniffed",
+      "offset": 0.25
+     }
     }
    ],
    "camera": {
@@ -527,8 +717,13 @@
    "sfx": [
     {
      "name": "riser",
-     "at": 1.2,
-     "gain": 0.5
+     "at": 0.8,
+     "gain": 0.4
+    },
+    {
+     "name": "pop",
+     "word": "sniffed",
+     "offset": 0.3
     }
    ]
   },
@@ -543,20 +738,21 @@
     {
      "who": "leo",
      "at": [
-      3,
+      4,
       0,
-      4
+      5
      ],
-     "face": 210,
+     "face": 220,
      "anim": "shrug",
+     "cue": 0.8,
      "expr": "surprised"
     },
     {
      "who": "mia",
      "at": [
+      1,
       0,
-      0,
-      1
+      1.5
      ],
      "face": 30,
      "anim": "talk",
@@ -564,14 +760,17 @@
     },
     {
      "who": "grandpa",
-     "at": [
-      -3,
-      0,
-      -1
-     ],
-     "face": 50,
+     "at": "#ground",
+     "face": 60,
      "anim": "talk",
      "expr": "grin"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "poof",
+     "who": "leo",
+     "t": 0
     }
    ],
    "camera": {
@@ -600,24 +799,59 @@
     {
      "who": "leo",
      "at": [
-      1.5,
+      2.5,
       0,
-      2.5
+      3.5
      ],
      "face": 250,
-     "anim": "idle",
+     "anim": "sneeze",
+     "cueWord": "again",
+     "vanish": {
+      "word": "again",
+      "offset": 0.4
+     },
      "expr": "determined"
     },
     {
      "who": "mia",
      "at": [
-      -0.5,
+      0.5,
       0,
-      1.5
+      2.6
      ],
      "face": 70,
      "anim": "idle",
-     "expr": "smile"
+     "expr": "smile",
+     "vanish": {
+      "word": "again",
+      "offset": 0.4
+     }
+    }
+   ],
+   "fx": [
+    {
+     "kind": "spray",
+     "who": "leo",
+     "t": {
+      "word": "again"
+     }
+    },
+    {
+     "kind": "poof",
+     "who": "leo",
+     "t": {
+      "word": "again",
+      "offset": 0.25
+     }
+    },
+    {
+     "kind": "poof",
+     "who": "mia",
+     "t": {
+      "word": "again",
+      "offset": 0.25
+     },
+     "seed": 3
     }
    ],
    "camera": {
@@ -630,7 +864,8 @@
    "sfx": [
     {
      "name": "whoosh",
-     "at": 2.6
+     "word": "again",
+     "offset": 0.3
     }
    ]
   },
@@ -675,6 +910,17 @@
      "face": -150,
      "anim": "cheer",
      "expr": "happy"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "poof",
+     "at": [
+      -1.4,
+      3,
+      -5.4
+     ],
+     "t": 0
     }
    ],
    "camera": {
@@ -736,6 +982,17 @@
      "face": 180,
      "anim": "cheer",
      "expr": "happy"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "confetti",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "t": 0.2
     }
    ],
    "camera": {

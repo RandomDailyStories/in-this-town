@@ -187,6 +187,25 @@ function faceMat(L, expr) {
     g.clearRect(0, 0, 256, 256);
     const ey = 112, exL = 80, exR = 176;
     const closed = expr === 'happy' || expr === 'bliss';
+    if (expr === 'sneeze' || expr === 'ahh') {
+      g.fillStyle = mixHex(L.skin, '#ff6f7d', 0.45);
+      for (const x of [52, 204]) { g.beginPath(); g.ellipse(x, 158, 22, 13, 0, 0, TAU); g.fill(); }
+      g.strokeStyle = ink; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round';
+      if (expr === 'sneeze') { // >  <
+        g.beginPath(); g.moveTo(exL - 16, ey - 14); g.lineTo(exL + 12, ey); g.lineTo(exL - 16, ey + 14); g.stroke();
+        g.beginPath(); g.moveTo(exR + 16, ey - 14); g.lineTo(exR - 12, ey); g.lineTo(exR + 16, ey + 14); g.stroke();
+        g.fillStyle = '#5a1f1f'; g.beginPath(); g.ellipse(128, 186, 30, 26, 0, 0, TAU); g.fill();
+        g.fillStyle = '#ff8a8a'; g.beginPath(); g.ellipse(128, 198, 16, 9, 0, 0, TAU); g.fill();
+      } else { // eyes half shut looking up, nostrils flaring, mouth open
+        for (const x of [exL, exR]) { g.fillStyle = ink; g.beginPath(); g.ellipse(x, ey - 4, 13, 9, 0, Math.PI, TAU); g.fill(); g.beginPath(); g.moveTo(x - 16, ey - 2); g.lineTo(x + 16, ey - 2); g.stroke(); }
+        g.fillStyle = '#5a1f1f'; g.beginPath(); g.ellipse(128, 188, 14, 18, 0, 0, TAU); g.fill();
+      }
+      g.strokeStyle = mixHex(L.hairColor ?? '#2b1b10', '#000000', 0.25); g.lineWidth = 9;
+      for (const [x, d] of [[exL, -1], [exR, 1]]) { g.beginPath(); g.moveTo(x - 18, expr === 'sneeze' ? 70 : 60 + (d < 0 ? 4 : 0)); g.lineTo(x + 18, expr === 'sneeze' ? 70 : 60 + (d > 0 ? 4 : 0)); g.stroke(); }
+      if (L.moustache) { g.fillStyle = mixHex(L.hairColor ?? '#3b2416', '#000000', 0.1); g.beginPath(); g.ellipse(110, 160, 22, 9, 0.15, 0, TAU); g.ellipse(146, 160, 22, 9, -0.15, 0, TAU); g.fill(); }
+      if (L.glasses) { g.strokeStyle = '#2a2a2a'; g.lineWidth = 6; for (const x of [exL, exR]) { g.beginPath(); g.arc(x, ey, 28, 0, TAU); g.stroke(); } g.beginPath(); g.moveTo(exL + 28, ey); g.lineTo(exR - 28, ey); g.stroke(); }
+      return;
+    }
     // cheeks
     if (expr === 'smile' || expr === 'happy' || expr === 'bliss' || expr === 'grin') {
       g.fillStyle = mixHex(L.skin, '#ff6f7d', 0.35);
@@ -332,6 +351,11 @@ export function makeActor(look = {}) {
   face.position.set(0, 0.66, 0.606);
   neck.add(face);
   addHair(neck, L);
+  if (L.helmet) {
+    const hm = new THREE.MeshStandardMaterial({ color: '#dff3ff', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, depthWrite: false });
+    const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.25, 32, 20), hm); bubble.position.set(0, 0.7, 0); neck.add(bubble);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.14, 10, 28), mat('#d9d9d9', { metal: 0.4, rough: 0.4 })); ring.rotation.x = Math.PI / 2; ring.position.y = -0.2; neck.add(ring);
+  }
   const arm = (side) => {
     const sh = new THREE.Group(); sh.position.set(side * 1.475, 1.78, 0); hips.add(sh);
     mesh(sh, box(0.95, 0.72, 0.95), shirtM, [0, -0.24, 0]);
@@ -462,6 +486,18 @@ export function poseActor(a, anim, t, spec = {}) {
     case 'wave': relaxed(); a.armR.rotation.z = -2.6 + 0.3 * Math.sin(T * 8); break;
     case 'cheer': a.armL.rotation.z = 2.7 + 0.2 * Math.sin(T * 9); a.armR.rotation.z = -2.7 - 0.2 * Math.sin(T * 9); a.hips.position.y += Math.abs(Math.sin(T * 6)) * 0.3; break;
     case 'lean': relaxed(); a.hips.rotation.z = 0.06; a.armL.rotation.z = 0.15; break;
+    case 'sneeze': {
+      const cue = spec.cue ?? 1.0, w = smooth(clamp((T - (cue - 0.9)) / 0.85)), after = T - cue;
+      const snap = after < 0 ? 0 : Math.exp(-after * 5) * (1 - Math.exp(-after * 40));
+      relaxed();
+      a.neck.rotation.x = -0.45 * w * (after < 0 ? 1 : Math.exp(-after * 9)) + 0.55 * snap;
+      a.hips.rotation.x = -0.12 * w * (after < 0 ? 1 : 0) + 0.3 * snap;
+      a.hips.position.y += 0.15 * w * (after < 0 ? 1 : 0) - 0.12 * snap;
+      a.armL.rotation.x = a.armR.rotation.x = -0.25 * w * (after < 0 ? 1 : 0) - 0.9 * snap;
+      a.armL.rotation.z = 0.25 * w * (after < 0 ? 1 : 0) + 0.05; a.armR.rotation.z = -0.25 * w * (after < 0 ? 1 : 0) - 0.05;
+      a.armR.rotation.x -= after > 0 && after < 0.9 ? 0.9 * Math.exp(-after * 3) : 0;
+      break;
+    }
     case 'lie': // on the back, as in bed (the feet at 'at', the head towards -z of the facing)
       a.root.rotation.x = -Math.PI / 2;
       a.armL.rotation.z = 0.08; a.armR.rotation.z = -0.08;

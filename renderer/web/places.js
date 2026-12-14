@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { rng } from './kit.js';
 import { makePart, makePrefab, surface, resetLightBudget } from './parts.js';
+import { addDetail } from './detail.js';
 
 const SKIES = {
   day: ['#3f8fe8', '#a9d8ff', '#d8ecff'], sunset: ['#3e3a78', '#ff9a6b', '#ffd3a0'], night: ['#050914', '#142445', '#1c2d4d'],
@@ -152,7 +153,7 @@ export function buildPlace(name, def, prefabs, { seed = 7 } = {}) {
     // ---------- outdoors: ground, far hills or nothing ----------
     const g = def.ground ?? { mat: 'grass', color: '#5aa845' };
     if (g !== false) add(makePart({ s: 'box', size: [3000, 0.4, 3000], at: [0, -0.2, 0], color: g.color, mat: g.mat, solid: true }), true);
-    if (def.water) add(makePart({ s: 'box', size: [3000, 0.3, 3000], at: [def.water.at?.[0] ?? 0, (def.water.y ?? 0.15), def.water.at?.[2] ?? -1500 - (def.water.from ?? 40)], color: def.water.color ?? '#2f6f9f', mat: 'water', solid: false }));
+    if (def.water) add(makePart({ s: 'box', size: [3000, 0.3, 3000], at: [0, 0.1, def.waves === false ? -1500 - (def.water.from ?? 40) : -2200 - (def.water.from ?? 40)], color: def.water.color ?? '#2f6f9f', mat: 'smooth', solid: false }));
     if (def.hills !== false && def.kind === 'outdoor') {
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2 + r() * 0.2, d = 420 + r() * 300, s = 90 + r() * 120;
@@ -172,12 +173,13 @@ export function buildPlace(name, def, prefabs, { seed = 7 } = {}) {
     }
   }
   if (def.weather) weatherFx = weather(scene, r, def.weather);
+  const life = addDetail(scene, def, prefabs, seed + name.length, { room, spots: def.spots ?? {}, skyName, sunDir });
   const spots = {};
   for (const [k, v] of Object.entries(def.spots ?? {})) spots[k] = { pos: v.at, yaw: v.face ?? 0 };
 
   let moodNow = null;
   const self = {
-    scene, bloom: def.bloom ?? 0.3, bloomThreshold: 0.86, anchors: spots, bounds, solids, named, views: def.views ?? {},
+    scene, bloom: def.bloom ?? 0.3, bloomThreshold: 0.86, anchors: spots, bounds, solids, named, views: def.views ?? {}, extras: life.extras,
     fill: (m) => ((m ?? def.light) === 'night' || (m ?? def.light) === 'dim' || def.sky === 'night' ? 0.7 : 0.15),
     mood(m) {
       const key = m && m !== 'default' ? m : (def.light ?? skyName);
@@ -194,7 +196,7 @@ export function buildPlace(name, def, prefabs, { seed = 7 } = {}) {
       scene.fog.color.set(sk[2]);
       for (const lm of lampMats) lm.emissiveIntensity = (L.lamps ?? 0.5) * 1.6;
     },
-    update(t) { if (weatherFx) weatherFx.update(t); },
+    update(t) { if (weatherFx) weatherFx.update(t); life.update(t); },
   };
   return self;
 }

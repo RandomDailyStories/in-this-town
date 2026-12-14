@@ -165,7 +165,12 @@ async function prepare(ep, wavFile) {
       const words = sh.say.split(/\s+/).filter(Boolean).map((w) => ({ text: w, norm: w.toLowerCase().replace(/[^a-z0-9']/g, '') }));
       let ok = false;
       try { ok = alignWords(words, await transcribeWords(audio), dur); } catch (e) { console.warn('   ! whisper failed:', e.message); }
-      if (!ok) words.forEach((w, k) => { w.start = (k / words.length) * dur; w.end = ((k + 1) / words.length) * dur; });
+      // made-up words (achoo, hmm) can confuse the recogniser: times that go backwards are thrown away
+      if (ok && words.some((w, k) => k > 0 && w.start < words[k - 1].start + 0.03)) ok = false;
+      if (!ok) { // spread the words by their length instead
+        const lens = words.map((w) => Math.max(2, w.text.replace(/[^\p{L}\p{N}]/gu, '').length + 1)), tot = lens.reduce((a, b) => a + b, 0);
+        let acc = 0; words.forEach((w, k) => { w.start = (acc / tot) * dur; acc += lens[k]; w.end = (acc / tot) * dur; });
+      }
       sh.words = words.map((w) => ({ text: w.text, start: w.start + t, end: w.end + t }));
       parts.push([audio, t]);
       t += Math.max(dur + (sh.pause ?? ep.pause ?? DEFAULTS.pause ?? 0.12), sh.min ?? 0);
@@ -180,9 +185,18 @@ async function prepare(ep, wavFile) {
   ep.total = total;
   const n = Math.ceil(total * SR), vo = new Float32Array(n), fx = new Float32Array(n);
   for (const [a, at] of parts) A.addAt(vo, a, at);
+  // sound effects, at a time in the shot or on a spoken word; {"text": "Achoo!", "speaker": "leo"} is a voice sound with no caption
+  const wordTime = (sh, e) => {
+    if (!e.word) return e.at ?? 0;
+    const want = String(e.word).toLowerCase().replace(/[^a-z0-9']/g, '');
+    const w = sh.words.find((x) => x.text.toLowerCase().replace(/[^a-z0-9']/g, '') === want);
+    return (w ? w.start - sh.start : 0) + (e.offset ?? 0);
+  };
   for (const sh of ep.shots) for (const e of sh.sfx ?? []) {
+    const at = sh.start + wordTime(sh, e);
+    if (e.text) { const v = voiceOf({ speaker: e.speaker }); A.addAt(fx, A.trimSilence(await speak(e.text, v.voice, v.speed, v.pitch)), at, e.gain ?? 0.9); continue; }
     if (!SFX[e.name]) throw new Error(`unknown sound effect "${e.name}"`);
-    A.addAt(fx, SFX[e.name](), sh.start + (e.at ?? 0), e.gain ?? 0.6);
+    A.addAt(fx, SFX[e.name](), at, e.gain ?? 0.6);
   }
   let musCfg = ep.music ?? DEFAULTS.music;
   let mus = musCfg.file ? musicFromFile(musCfg, total) : null;

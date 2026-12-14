@@ -7,8 +7,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SETS } from './sets.js';
-import { makeActor, poseActor, makeProp, clamp, lerp, smooth } from './kit.js';
+import { makeActor, poseActor, makeProp, clamp, lerp, smooth, rng } from './kit.js';
 import { makeGiant, poseGiant, aimGiant } from './giant.js';
 import { buildPlace } from './places.js';
 
@@ -49,6 +50,13 @@ window.setup = async (ep, opt) => {
   S.composer.addPass(S.bokeh);
   S.composer.addPass(S.bloom);
   S.composer.addPass(new OutputPass());
+  // a light grade: a little more colour and contrast, and a soft vignette
+  S.grade = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, sat: { value: ep.grade?.sat ?? 1.14 }, con: { value: ep.grade?.contrast ?? 1.05 }, vig: { value: ep.grade?.vignette ?? 0.22 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; uniform float sat, con, vig; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.299, 0.587, 0.114)); vec3 col = mix(vec3(l), c.rgb, sat); col = (col - 0.5) * con + 0.5; vec2 d = vUv - 0.5; col *= 1.0 - vig * smoothstep(0.25, 0.85, length(d * vec2(1.0, 0.75)) * 1.4); gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a); }',
+  });
+  S.composer.addPass(S.grade);
 
   S.sets = {};
   // places (renderer/places.json, or the episode's own "places") are built from prefabs and parts
@@ -91,6 +99,7 @@ window.setup = async (ep, opt) => {
   S.ctx = S.out.getContext('2d');
   for (const set of Object.values(S.sets)) {
     set.fillLight = new THREE.DirectionalLight('#b8c6e6', 0);
+    set.fxPool = makeFxPool(set.scene);
     set.scene.updateMatrixWorld(true); // so the camera checks see everything where it really is
     set.scene.add(set.fillLight, set.fillLight.target);
     r.compile(set.scene, S.camera);
@@ -141,6 +150,10 @@ function resolvePoint(p, set) {
 
 function placeActor(a, spec, set, lt, u) {
   a.root.visible = true;
+  if (spec.cueWord) spec = { ...spec, cue: timeOf({ word: spec.cueWord }, S.cur) };
+  else if (spec.cue != null && typeof spec.cue !== 'number') spec = { ...spec, cue: timeOf(spec.cue, S.cur) };
+  if (spec.vanish != null && lt >= timeOf(spec.vanish, S.cur)) { a.root.visible = false; return; }
+  if (spec.appear != null && lt < timeOf(spec.appear, S.cur)) { a.root.visible = false; return; }
   const spotOf = (v) => { const an = set.anchors?.[v.slice(1)]; if (!an) throw new Error(`unknown spot ${v}`); return an; };
   if (typeof spec.at === 'string') { const an = spotOf(spec.at); spec = { ...spec, at: an.pos, face: spec.face ?? an.yaw ?? 0 }; }
   if (typeof spec.to === 'string') spec = { ...spec, to: spotOf(spec.to).pos };
@@ -177,6 +190,10 @@ function placeActor(a, spec, set, lt, u) {
   poseActor(a, anim, lt + (spec.phase ?? 0), spec);
   let e = spec.expr ?? 'smile';
   for (const [at, ex] of spec.exprs ?? []) if (u >= at) e = ex;
+  if (anim === 'sneeze' && !spec.exprs) {
+    const cue = spec.cue ?? 1.0, tt = lt + (spec.phase ?? 0);
+    e = tt < cue - 0.9 ? (spec.expr ?? 'neutral') : tt < cue ? 'ahh' : tt < cue + 0.7 ? 'sneeze' : (spec.after ?? 'surprised');
+  }
   a.setExpr(e);
   a.setHeld(spec.hold ?? null);
 }
@@ -313,13 +330,23 @@ function autoCamera(c, set, e) {
     const at = (a, y) => tgt.clone().add(V([Math.sin(a) * d0 * 1.1, elev + y, Math.cos(a) * d0 * 1.1]));
     let found = false;
     // the whole framed area must be in view: its middle, its bottom and both sides, not just one line
-    const framed = (a) => { const sd = V([Math.cos(a), 0, -Math.sin(a)]); return [tgt, tgt.clone().add(V([0, -E * 0.42, 0])), tgt.clone().addScaledVector(sd, Wd * 0.38), tgt.clone().addScaledVector(sd, -Wd * 0.38)]; };
-    for (const [da, dy] of VIEWS) { const a = ang + da * D2R, p = at(a, dy * d0); if (framed(a).every((q) => clearLine(q, p, set, own))) { ang = a; lift = dy * d0; found = true; break; } }
+    // (for close and medium shots a table or a counter in front of the waist is fine, so only full and wider shots check low)
+    const low = ['full', 'wide', 'low', 'high'].includes(c.shot) || subs.length > 1;
+    const framed = (a) => { const sd = V([Math.cos(a), 0, -Math.sin(a)]); return [tgt, tgt.clone().add(V([0, E * 0.3, 0])), tgt.clone().addScaledVector(sd, Wd * 0.38), tgt.clone().addScaledVector(sd, -Wd * 0.38), ...(low ? [tgt.clone().add(V([0, -E * 0.42, 0]))] : [])]; };
+    let best = null;
+    for (const [da, dy] of VIEWS) {
+      const a = ang + da * D2R, p = at(a, dy * d0);
+      if (!framed(a).every((q) => clearLine(q, p, set, own))) continue;
+      const cl = clutterAt(p, tgt, set, c.fov ?? fov, own, true);
+      if (cl === 0) { best = [a, dy]; break; }
+      if (!best || cl < best[2]) best = [a, dy, cl];
+    }
+    if (best) { ang = best[0]; lift = best[1] * d0; found = true; }
     if (!found) { // nothing is clear: step in front of whatever is in the way
       const p = at(ang, 0), dir = p.clone().sub(tgt).normalize();
       RC.set(tgt, dir); RC.near = 0.3; RC.far = d0 * 1.1;
       const h = RC.intersectObjects(occludersOf(set), false)[0];
-      if (h) { const k = Math.max(1.2, h.distance - 0.5) / d0; return { pos: tgt.clone().add(V([Math.sin(ang) * d0 * k, elev * k, Math.cos(ang) * d0 * k])), look: tgt, fov: c.fov ?? fov, own }; }
+      if (h) { const k = Math.max(0.55, (h.distance - 0.5) / d0); return { pos: tgt.clone().add(V([Math.sin(ang) * d0 * k, elev * k, Math.cos(ang) * d0 * k])), look: tgt, fov: c.fov ?? fov, own }; }
     }
   }
   if (c.move === 'left') ang += lerp(10, -10, e) * D2R; else if (c.move === 'right') ang += lerp(-10, 10, e) * D2R;
@@ -329,12 +356,33 @@ function autoCamera(c, set, e) {
 }
 const VIEWS = [[0, 0], [25, 0], [-25, 0], [0, 0.35], [50, 0], [-50, 0], [25, 0.45], [-25, 0.45], [0, 0.7], [70, 0.2], [-70, 0.2], [50, 0.7], [-50, 0.7], [0, 1.1]];
 const _hit = new THREE.Vector3();
+// something right in front of the lens (a mug, a box, a ball) would fill a corner of the picture
+function clutterAt(pos, tgt, set, fovDeg, own = [], count = false) {
+  let n = 0;
+  const far = Math.max(2.6, pos.distanceTo(tgt) * 0.45);
+  const fwd = tgt.clone().sub(pos).normalize(), right = V([-fwd.z, 0, fwd.x]).normalize(), up = right.clone().cross(fwd).normalize();
+  const tv = Math.tan(fovDeg * D2R / 2), th = tv * S.W / S.H;
+  for (const [x, y] of [[-1, -1], [1, -1], [0, -1], [-1, 0], [1, 0], [-0.5, -0.6], [0.5, -0.6]]) {
+    const d = fwd.clone().addScaledVector(right, x * th * 0.9).addScaledVector(up, y * tv * 0.9).normalize();
+    RC.set(pos, d); RC.near = 0.05; RC.far = far;
+    if (RC.intersectObjects(occludersOf(set), false).length) { if (!count) return true; n++; continue; }
+    for (const a of [...(set.extras ?? []), ...Object.entries(S.cast).filter(([k, x]) => k.startsWith(`${S.cur.set}:`) && x.root.visible && !own.includes(x) && !x.isGiant).map(([, x]) => x)]) {
+      BOX.setFromObject(a.root);
+      if (RC.ray.intersectBox(BOX, _hit) && _hit.distanceTo(pos) < far) { if (!count) return true; n++; break; }
+    }
+  }
+  return count ? n : false;
+}
 function clearLine(from, to, set, own = []) {
   const dir = to.clone().sub(from), dist = dir.length();
   dir.divideScalar(dist);
   RC.set(from, dir); RC.near = 0.3; RC.far = dist;
   if (RC.intersectObjects(occludersOf(set), false).length) return false;
   if (set.bounds) { const b = set.bounds; if (to.x < b.min[0] || to.x > b.max[0] || to.z < b.min[2] || to.z > b.max[2] || to.y > b.max[1]) return false; }
+  for (const a of set.extras ?? []) { // background people in the way
+    BOX.setFromObject(a.root);
+    if (RC.ray.intersectBox(BOX, _hit) && _hit.distanceTo(from) < dist - 0.5 && _hit.distanceTo(from) > 0.8) return false;
+  }
   for (const [key, a] of Object.entries(S.cast)) { // other people in the way
     if (!key.startsWith(`${S.cur.set}:`) || !a.root.visible || own.includes(a) || a.isGiant) continue;
     BOX.setFromObject(a.root);
@@ -397,6 +445,90 @@ function avoidWalls(pos, look, set) {
   return p;
 }
 
+// ---------- timing on a spoken word: {"word": "teleport", "offset": -0.2} or seconds ----------
+function timeOf(t, sh) {
+  if (typeof t === 'number') return t;
+  if (t === 'end') return sh.end - sh.start - 0.35;
+  if (t && t.word) {
+    const want = String(t.word).toLowerCase().replace(/[^a-z0-9']/g, '');
+    const w = (sh.words ?? []).find((x) => x.text.toLowerCase().replace(/[^a-z0-9']/g, '') === want);
+    return (w ? w.start - sh.start : (sh.end - sh.start) * 0.5) + (t.offset ?? 0);
+  }
+  return t?.t ?? 0;
+}
+
+// ---------- effects: sneeze spray, teleport poof, sparkles, confetti, smoke ----------
+// "fx": [{"kind": "spray" | "poof" | "sparkles" | "confetti" | "smoke", "who": "leo" (or "at": [x, y, z]),
+//         "t": seconds or {"word": "..."}, "dur": 0.8, "size": 1}]
+function makeFxPool(scene) {
+  const ball = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false }), 260);
+  const chip = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.15, 0.6), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide, fog: false }), 140);
+  for (const m of [ball, chip]) {
+    m.userData.actor = true; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
+    for (let i = 0; i < m.count; i++) m.setColorAt(i, new THREE.Color('#ffffff'));
+    scene.add(m);
+  }
+  return { ball, chip };
+}
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(), _col = new THREE.Color();
+function runFx(sh, set, lt) {
+  const pool = set.fxPool;
+  if (!pool) return;
+  let nb = 0, nc = 0;
+  const ball = (p, r, color) => { if (nb >= pool.ball.count) return; _m.compose(p, _q.identity(), _sc.set(r, r, r)); pool.ball.setMatrixAt(nb, _m); pool.ball.setColorAt(nb, _col.set(color)); nb++; };
+  const chip = (p, rot, s, color) => { if (nc >= pool.chip.count) return; _m.compose(p, _q.setFromEuler(_e.set(rot[0], rot[1], rot[2])), _sc.set(s, s, s)); pool.chip.setMatrixAt(nc, _m); pool.chip.setColorAt(nc, _col.set(color)); nc++; };
+  (sh.fx ?? []).forEach((fx, k) => {
+    const t0 = timeOf(fx.t ?? 0, sh), dur = fx.dur ?? ({ spray: 0.8, poof: 0.9, sparkles: 1.4, confetti: 2.5, smoke: 2 }[fx.kind] ?? 1), age = lt - t0;
+    if (age < 0 || age > dur) return;
+    const a = fx.who ? S.cast[`${sh.set}:${fx.who}`] : null;
+    const r = rng(1000 + k * 97 + (fx.seed ?? 0)), size = fx.size ?? (a?.isGiant ? a.L.height / 5.1 : 1), q = age / dur;
+    let origin = fx.at ? V(fx.at) : null;
+    if (fx.kind === 'spray') {
+      const mouth = a ? a.neck.localToWorld(V([0, 0.42, 0.75])) : origin;
+      const fwd = a ? a.neck.localToWorld(V([0, 0.3, 2.0])).sub(mouth).normalize() : V([0, 0, 1]);
+      const side = V([fwd.z, 0, -fwd.x]).normalize(), up = side.clone().cross(fwd).normalize();
+      for (let i = 0; i < 46; i++) {
+        const sp = (5 + r() * 9) * size, ang = r() * Math.PI * 2, spread = Math.sqrt(r()) * 0.6;
+        const d = fwd.clone().addScaledVector(side, Math.cos(ang) * spread).addScaledVector(up, Math.sin(ang) * spread + 0.1).normalize();
+        const p = mouth.clone().addScaledVector(d, sp * age * (1 - 0.45 * age)).add(V([0, -4 * age * age * size, 0]));
+        ball(p, (0.05 + r() * 0.07) * size * (1 - q * 0.8), r() < 0.5 ? '#ffffff' : '#cdeeff');
+      }
+      if (age < 0.3) for (let i = 0; i < 4; i++) ball(mouth.clone().addScaledVector(fwd, (0.9 + i * 0.5) * size * Math.min(1, age * 6)), (0.1 + 0.06 * i) * size * (1 - age / 0.3), '#eef8ff');
+    } else if (fx.kind === 'poof' || fx.kind === 'smoke') {
+      const c = origin ?? (a ? a.root.position.clone().add(V([0, 2.6 * size, 0])) : V([0, 2.6, 0]));
+      const n = fx.kind === 'poof' ? 30 : 22;
+      for (let i = 0; i < n; i++) {
+        const ang = r() * Math.PI * 2, el = (r() - 0.35) * 1.4, sp = (fx.kind === 'poof' ? 1.4 + r() * 1.8 : 0.6 + r()) * size;
+        const out = 1 - Math.pow(1 - Math.min(1, q * 1.4), 3);
+        const p = c.clone().add(V([Math.cos(ang) * Math.cos(el) * sp * out, (fx.kind === 'smoke' ? 3 * q * size : Math.sin(el) * sp * out) + (r() - 0.5) * size, Math.sin(ang) * Math.cos(el) * sp * out]));
+        const grow = fx.kind === 'poof' ? Math.sin(Math.PI * Math.min(1, q * 1.15)) : Math.sin(Math.PI * q);
+        ball(p, (fx.kind === 'poof' ? 0.32 + r() * 0.5 : 0.6 + r() * 0.9) * size * grow, fx.kind === 'poof' ? (r() < 0.7 ? '#ffffff' : '#e9e4ff') : (r() < 0.5 ? '#9a9a9a' : '#bdbdbd'));
+      }
+      if (fx.kind === 'poof') for (let i = 0; i < 26; i++) {
+        const ang = r() * Math.PI * 2, el = (r() - 0.3) * 1.6, sp = (4 + r() * 5) * size;
+        const p = c.clone().add(V([Math.cos(ang) * Math.cos(el) * sp * q, Math.sin(el) * sp * q, Math.sin(ang) * Math.cos(el) * sp * q]));
+        ball(p, 0.12 * size * (1 - q), r() < 0.5 ? '#fff6a8' : '#ffffff');
+      }
+    } else if (fx.kind === 'sparkles') {
+      const c = origin ?? (a ? a.root.position.clone().add(V([0, 3 * size, 0])) : V([0, 3, 0]));
+      for (let i = 0; i < 40; i++) {
+        const ph = r() * Math.PI * 2, rad = (1 + r() * 2.5) * size, tw = Math.max(0, Math.sin(age * 9 + ph));
+        ball(c.clone().add(V([Math.cos(ph + age * 1.5) * rad, (r() - 0.5) * 4 * size + age * 0.8, Math.sin(ph + age * 1.5) * rad])), 0.1 * size * tw * (1 - q * 0.6), r() < 0.5 ? '#fff6a8' : '#ffffff');
+      }
+    } else if (fx.kind === 'confetti') {
+      const c = origin ?? (a ? a.root.position.clone() : V([0, 0, 0]));
+      const cols = ['#e74c3c', '#f1c40f', '#3498db', '#2ecc71', '#9b59b6', '#ff7eb6'];
+      for (let i = 0; i < 120; i++) {
+        const x = (r() - 0.5) * 16 * size, z = (r() - 0.5) * 16 * size, y0 = (9 + r() * 6) * size, fall = (2.5 + r() * 2) * age * size;
+        chip(c.clone().add(V([x + Math.sin(age * 3 + i) * 0.6, Math.max(0.05, y0 - fall), z])), [age * 5 + i, age * 3 + i * 0.7, age * 4], 0.35 * size, cols[i % cols.length]);
+      }
+    }
+  });
+  for (let i = nb; i < pool.ball.count; i++) { _m.makeScale(0, 0, 0); pool.ball.setMatrixAt(i, _m); }
+  for (let i = nc; i < pool.chip.count; i++) { _m.makeScale(0, 0, 0); pool.chip.setMatrixAt(i, _m); }
+  for (const m of [pool.ball, pool.chip]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+}
+
 function placeProps(i, sh, set, lt, u) {
   for (const [key, m] of Object.entries(S.props)) if (!key.startsWith(`${i}:`)) m.visible = false;
   (sh.props ?? []).forEach((p, j) => {
@@ -426,6 +558,7 @@ window.frame = (t, quality = 0.92) => {
   for (const [key, a] of Object.entries(S.cast)) if (key.startsWith(`${sh.set}:`)) a.root.visible = false;
   for (const spec of sh.actors ?? []) placeActor(S.cast[`${sh.set}:${spec.who}`], spec, set, lt, u);
   placeProps(i, sh, set, lt, u);
+  runFx(sh, set, lt);
   S.shotIndex = i;
   applyCamera(sh.camera ?? (sh.actors?.length ? { shot: 'medium', on: sh.actors[0].who } : { shot: 'establish' }), u, lt, set);
   set.fillLight.position.copy(S.camera.position);

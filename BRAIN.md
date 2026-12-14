@@ -57,6 +57,12 @@ You are the daily writer. Each run you write **one new episode** as `episodes/<Y
 - **Faces:** set an `expr` on every main person in every shot. `exprs: [[0.4, "surprised"]]` changes the face during the shot.
 - **Moods:** day, sunset, night, dawn, storm, dim, space, underwater.
 - **Sounds:** use them on big moments only, for example `pop`, `whoosh` or `ding` for jokes and magic, `boom` or `riser` for reveals.
+- **Show the action, don't just say it.** If the line says someone sneezes, jumps, vanishes or appears, it happens on screen:
+  - **Timing:** `"cueWord"` times a move (`"anim": "sneeze"`, `"shrug"`) to a spoken word, and `"vanish"` / `"appear"` take a time or `{"word": ...}`.
+  - **Effects:** `"fx"` adds `spray`, `poof` (teleport), `sparkles`, `confetti` or `smoke`.
+  - **Sounds:** a voice sound like `{"text": "Achoo!", "speaker": "girl"}` plays with no caption.
+  - **Example:** see the sneezes in `episodes/test-sneeze-town.json`.
+- **Every place is full.** A new place gets furniture or scenery, small things scattered around (`scatter`), background people (`extras`) and, outdoors, birds and ground patches. See the catalog's `places` note. Never a bare floor with one person on it.
 - **Speaking parts:** `"speaker": "<cast name>"` or a catalog voice. Keep those lines short.
 - **The giant:** `cast` with `"kind": "giant"`, its `giant.*` cameras, and `headAt` to put its face on a spot. See the catalog.
 - **Cast:** describe each character once, with catalog colours and styles. The narrator keeps the same look in every episode.

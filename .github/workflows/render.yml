@@ -63,6 +63,18 @@ jobs:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
         run: npm ci --no-audit --no-fund
 
+      - name: Unlock the music (licensed, so it is stored encrypted; the key is the MUSIC_KEY secret)
+        env:
+          MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
+        run: |
+          if [ -n "$MUSIC_KEY" ]; then
+            mkdir -p music
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in assets/music.mp3.enc -out music/main.mp3 -pass env:MUSIC_KEY
+            echo "music unlocked"
+          else
+            echo "no MUSIC_KEY secret: the generated piano is used"
+          fi
+
       - name: Check the episodes, make the voices, split the work
         id: plan
         env:

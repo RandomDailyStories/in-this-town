@@ -40,6 +40,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.on == 'true' && needs.gate.outputs.count != '0'
     uses: ./.github/workflows/render.yml
+    secrets: inherit
     with:
       episodes: ready
 
