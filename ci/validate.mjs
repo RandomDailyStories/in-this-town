@@ -10,6 +10,29 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CAT = JSON.parse(fs.readFileSync(path.join(ROOT, 'renderer', 'catalog.json'), 'utf8'));
+const PREFABS = JSON.parse(fs.readFileSync(path.join(ROOT, 'renderer', 'prefabs.json'), 'utf8'));
+const PLACES = JSON.parse(fs.readFileSync(path.join(ROOT, 'renderer', 'places.json'), 'utf8'));
+const SHAPES = ['box', 'ball', 'cyl', 'cone', 'wedge', 'torus', 'disc', 'plane', 'text', 'light', 'group'];
+const MATS = ['plastic', 'smooth', 'metal', 'gold', 'glass', 'neon', 'wood', 'brick', 'tile', 'grass', 'sand', 'snow', 'stone', 'concrete', 'dirt', 'fabric', 'carpet', 'leaves', 'water', 'paper', 'ice'];
+const PLACE_MOODS = ['day', 'sunset', 'night', 'dawn', 'storm', 'dim', 'space', 'underwater'];
+const SHOTS = ['close', 'medium', 'full', 'wide', 'low', 'high', 'top', 'detail', 'two', 'over', 'pov', 'establish'];
+
+// a list of parts (a prefab's, a place's items): shapes, materials, colours, nested prefabs
+function checkParts(parts, where, prefabs, errors, depth = 0) {
+  if (!Array.isArray(parts)) { errors.push(`${where}: parts must be a list`); return; }
+  parts.forEach((p, i) => {
+    const at = `${where}[${i}]`;
+    if (p.p) { if (!prefabs[p.p]) errors.push(`${at}: unknown prefab "${p.p}"`); }
+    else if (p.parts) checkParts(p.parts, at, prefabs, errors, depth + 1);
+    else {
+      if (p.s && !SHAPES.includes(p.s)) errors.push(`${at}: shape "${p.s}" is not one of ${SHAPES.join(', ')}`);
+      if (p.mat && !MATS.includes(p.mat)) errors.push(`${at}: material "${p.mat}" is not one of ${MATS.join(', ')}`);
+      if (p.s === 'text' && typeof p.text !== 'string') errors.push(`${at}: a text part needs "text"`);
+    }
+    if (p.color && !HEX.test(p.color)) errors.push(`${at}: color must look like "#a1b2c3"`);
+    for (const k of ['at', 'rot']) if (p[k] != null && !isVec(p[k])) errors.push(`${at}: ${k} must be [x, y, z]`);
+  });
+}
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const isVec = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x));
@@ -45,15 +68,33 @@ export function validateEpisode(file) {
     if (L.logo != null && !CAT.look.logo.includes(L.logo)) errors.push(`cast.${who}.logo "${L.logo}" is not one of ${CAT.look.logo.join(', ')}`);
   }
 
+  // the episode's own prefabs and places
+  const prefabs = { ...PREFABS, ...(ep.prefabs ?? {}) };
+  for (const [k, d] of Object.entries(ep.prefabs ?? {})) checkParts(d.parts, `prefabs.${k}.parts`, prefabs, errors);
+  const places = { ...PLACES, ...(ep.places ?? {}) };
+  for (const [k, d] of Object.entries(ep.places ?? {})) {
+    if (!['room', 'outdoor', 'space', 'sky'].includes(d.kind)) errors.push(`places.${k}.kind must be room, outdoor, space or sky`);
+    if (d.kind === 'room' && !(Array.isArray(d.size) && d.size.length === 3)) errors.push(`places.${k}.size must be [width, height, depth] for a room`);
+    checkParts(d.items ?? [], `places.${k}.items`, prefabs, errors);
+    for (const [sp, v] of Object.entries(d.spots ?? {})) if (!isVec(v.at)) errors.push(`places.${k}.spots.${sp}.at must be [x, y, z]`);
+  }
+
   // the shots
   const shots = ep.shots ?? [];
   if (!Array.isArray(shots) || shots.length < 6) errors.push('needs at least 6 shots');
   let words = 0, secs = 0;
   shots.forEach((sh, i) => {
     const at = `shot ${i + 1}`;
-    const set = CAT.sets[sh.set];
-    if (!set) { errors.push(`${at}: unknown set "${sh.set}" (sets: ${Object.keys(CAT.sets).join(', ')})`); return; }
-    if (sh.mood && !set.moods.includes(sh.mood)) errors.push(`${at}: set ${sh.set} has no mood "${sh.mood}" (${set.moods.join(', ')})`);
+    let set;
+    if (sh.place != null) {
+      const pd = places[sh.place];
+      if (!pd) { errors.push(`${at}: unknown place "${sh.place}" (places: ${Object.keys(places).join(', ')})`); return; }
+      set = { moods: PLACE_MOODS, anchors: pd.spots ?? {}, named: Object.fromEntries((pd.items ?? []).filter((it) => it.name).map((it) => [it.name, it])) };
+    } else {
+      set = CAT.sets[sh.set];
+      if (!set) { errors.push(`${at}: needs "place" (${Object.keys(places).length} places) or an old "set" (${Object.keys(CAT.sets).join(', ')})`); return; }
+    }
+    if (sh.mood && !set.moods.includes(sh.mood)) errors.push(`${at}: no mood "${sh.mood}" here (${set.moods.join(', ')})`);
     if (sh.say != null) {
       if (typeof sh.say !== 'string' || !sh.say.trim()) errors.push(`${at}: say must be text`);
       else {
@@ -79,14 +120,25 @@ export function validateEpisode(file) {
       if (!isG) for (const e of [a.expr, ...(a.exprs ?? []).map((x) => x?.[1])]) if (e && !CAT.expressions.includes(e)) errors.push(`${at}: ${a.who} face "${e}" is not one of ${CAT.expressions.join(', ')}`);
       if (a.hold && !CAT.props.includes(a.hold)) errors.push(`${at}: ${a.who} holds "${a.hold}", not a prop (${CAT.props.join(', ')})`);
       if (a.path && !(sh.set === 'shaft' && Array.isArray(a.path.stairs) && a.path.stairs.length === 2)) errors.push(`${at}: ${a.who}.path only works in the shaft, as {"stairs": [y0, y1]}`);
-      if (!a.path && !a.rel && a.at != null && !isVec(a.at)) errors.push(`${at}: ${a.who}.at must be [x, y, z]`);
-      if (a.to != null && !isVec(a.to)) errors.push(`${at}: ${a.who}.to must be [x, y, z]`);
+      for (const k of ['at', 'to']) {
+        const v = a[k];
+        if (v == null || a.path || (a.rel && k === 'at')) continue;
+        if (typeof v === 'string') { if (!v.startsWith('#') || !set.anchors?.[v.slice(1)]) errors.push(`${at}: ${a.who}.${k} "${v}" is not a spot here (${Object.keys(set.anchors ?? {}).map((x) => '#' + x).join(', ')})`); }
+        else if (!isVec(v)) errors.push(`${at}: ${a.who}.${k} must be [x, y, z] or "#spot"`);
+      }
       if (a.rel && !(a.rel.startsWith('#') && set.anchors?.[a.rel.slice(1)])) errors.push(`${at}: ${a.who}.rel "${a.rel}" is not an anchor of ${sh.set}`);
     }
     // camera
     const c = sh.camera;
-    if (!c) errors.push(`${at}: camera is missing`);
-    else {
+    const okRef = (r) => typeof r === 'string' && (r.startsWith('#') ? !!set.anchors?.[r.slice(1)] : r.startsWith('@') ? here.has(r.slice(1).split('.')[0]) : here.has(r) || !!set.named?.[r]);
+    if (c?.shot) {
+      if (!SHOTS.includes(c.shot)) errors.push(`${at}: camera.shot "${c.shot}" is not one of ${SHOTS.join(', ')}`);
+      for (const r of [].concat(isVec(c.on) ? [] : c.on ?? [], c.from ?? [])) if (!okRef(r)) errors.push(`${at}: the camera shows "${r}", which is not an actor in this shot, a #spot or a named item here`);
+      if ((c.shot === 'over' || c.shot === 'pov') && c.on == null) errors.push(`${at}: an "${c.shot}" shot needs "on" (what is seen)`);
+      if (c.on == null && c.shot !== 'establish' && c.shot !== 'wide' && !(sh.actors ?? []).length) errors.push(`${at}: camera.on is missing and nobody is in this shot`);
+    } else if (!c) {
+      if (!(sh.actors ?? []).length && sh.place == null) errors.push(`${at}: camera is missing`);
+    } else {
       if (c.preset && !CAT.presets[c.preset]) errors.push(`${at}: unknown camera preset "${c.preset}"`);
       const full = { ...(c.preset ? CAT.presets[c.preset] : {}), ...c };
       if (!full.orbit && (!isVec(full.from) || !(isVec(full.look) || typeof full.look === 'string'))) errors.push(`${at}: camera needs a preset, or "from" and "look" ([x, y, z] or "@who.part")`);
@@ -102,12 +154,12 @@ export function validateEpisode(file) {
     }
     for (const p of sh.props ?? []) if (!CAT.props.includes(p.kind)) errors.push(`${at}: loose prop "${p.kind}" is not a prop`);
     for (const s of sh.sfx ?? []) if (!CAT.sfx.includes(s.name)) errors.push(`${at}: sound "${s.name}" is not one of ${CAT.sfx.join(', ')}`);
-    if (sh.door && !['vault', 'outside'].includes(sh.set)) errors.push(`${at}: "door" only works in the vault and outside`);
+    if (sh.door && sh.place == null && !['vault', 'outside'].includes(sh.set)) errors.push(`${at}: "door" only works in the vault and outside`);
     if (sh.speaker != null && !cast[sh.speaker] && !CAT.defaults.speakers[sh.speaker]) errors.push(`${at}: speaker "${sh.speaker}" is not in cast or a catalog voice`);
     if (sh.speaker != null && sh.say == null) errors.push(`${at}: a speaker needs a "say" line`);
   });
-  if (!giants.size) warnings.push('no giant in cast: the playbook says every episode has one, on screen in shot 1');
-  else if (!(shots[0]?.actors ?? []).some((a) => giants.has(a.who))) warnings.push('the giant is not in shot 1: show it in the first second');
+  const placesUsed = new Set(shots.map((sh) => sh.place ?? sh.set));
+  if (shots.length >= 20 && placesUsed.size < 5) warnings.push(`only ${placesUsed.size} places in ${shots.length} shots: the playbook says to change place often`);
   if (shots[0]?.say && !/^(in this (town|world)|if )/i.test(shots[0].say)) warnings.push('the first line should be the title read aloud: "In this town, ..." or "If ..., ... or ..."');
   if (secs < 25 || secs > 170) errors.push(`about ${Math.round(secs)} s of narration (${words} words): keep it between 25 and 170 s`);
   else if (secs > 150) warnings.push(`about ${Math.round(secs)} s: Shorts over 2.5 minutes lose viewers`);

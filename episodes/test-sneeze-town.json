@@ -1,0 +1,786 @@
+{
+ "id": "test-sneeze-town",
+ "status": "test",
+ "title": "In This Town, Every Time You SNEEZE, You Teleport 🤧",
+ "description": "Pepper is illegal here. My little sister just caught a cold.",
+ "hashtags": "#inthistown #story #animation #shorts",
+ "seed": 21,
+ "cast": {
+  "leo": {
+   "skin": "#F1C27D",
+   "hair": "cap",
+   "capColor": "#E74C3C",
+   "hairColor": "#3B2416",
+   "shirt": "#2F80ED",
+   "logo": "number",
+   "num": 7,
+   "pants": "#2E3A59"
+  },
+  "mia": {
+   "skin": "#F1C27D",
+   "hair": "long",
+   "hairColor": "#6B3E1F",
+   "shirt": "#EC87C0",
+   "logo": "heart",
+   "pants": "#6C7A89"
+  },
+  "mum": {
+   "skin": "#F1C27D",
+   "hair": "bun",
+   "hairColor": "#6B3E1F",
+   "shirt": "#1ABC9C",
+   "pants": "#34495E"
+  },
+  "teacher": {
+   "skin": "#C68642",
+   "hair": "long",
+   "hairColor": "#1E1E1E",
+   "shirt": "#9B59B6",
+   "logo": "vest",
+   "logoColor": "#5B2C6F",
+   "pants": "#2C3E50",
+   "glasses": true
+  },
+  "grandpa": {
+   "skin": "#FFDBAC",
+   "hair": "bald",
+   "shirt": "#E67E22",
+   "logo": "pocket",
+   "pants": "#5B4636",
+   "glasses": true,
+   "moustache": true
+  },
+  "shopkeeper": {
+   "skin": "#8D5524",
+   "hair": "short",
+   "hairColor": "#1E1E1E",
+   "shirt": "#ffffff",
+   "logo": "tie",
+   "logoColor": "#C0392B",
+   "pants": "#3D3D3D"
+  }
+ },
+ "shots": [
+  {
+   "place": "kitchen",
+   "say": "In this town, every time you sneeze, you teleport somewhere random.",
+   "fadeOut": [
+    "#ffffff",
+    0.25
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#table",
+     "anim": "shrug",
+     "expr": "surprised"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "leo"
+   },
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 2.6
+    }
+   ]
+  },
+  {
+   "place": "mountainTop",
+   "say": "My name is Leo. Two seconds ago, I was in my kitchen.",
+   "fadeIn": [
+    "#ffffff",
+    0.3
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#peak",
+     "anim": "idle",
+     "expr": "neutral"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "on": "leo",
+    "move": "out"
+   }
+  },
+  {
+   "place": "schoolRoom",
+   "say": "Last week, my teacher sneezed in the middle of a math test.",
+   "actors": [
+    {
+     "who": "teacher",
+     "at": "#teacher",
+     "anim": "point",
+     "expr": "neutral"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "teacher"
+   }
+  },
+  {
+   "place": "beach",
+   "say": "We found her three days later, on a beach.",
+   "actors": [
+    {
+     "who": "teacher",
+     "at": "#sand",
+     "anim": "cheer",
+     "expr": "bliss"
+    }
+   ],
+   "camera": {
+    "shot": "full",
+    "on": "teacher"
+   },
+   "sfx": [
+    {
+     "name": "birds",
+     "at": 0.2,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "place": "beach",
+   "say": "She did not want to come back.",
+   "actors": [
+    {
+     "who": "teacher",
+     "at": "#sand",
+     "anim": "idle",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "teacher"
+   }
+  },
+  {
+   "place": "space",
+   "say": "Grandpa sneezed on his birthday and landed on the moon.",
+   "actors": [
+    {
+     "who": "grandpa",
+     "at": [
+      -4,
+      0,
+      -4
+     ],
+     "face": 160,
+     "anim": "wave",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "on": "grandpa"
+   }
+  },
+  {
+   "place": "space",
+   "say": "He says the view is great, but pizza takes forever to arrive.",
+   "actors": [
+    {
+     "who": "grandpa",
+     "at": [
+      -4,
+      0,
+      -4
+     ],
+     "face": 160,
+     "anim": "talk",
+     "expr": "smile"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "grandpa"
+   }
+  },
+  {
+   "place": "store",
+   "say": "So in this town, pepper is illegal.",
+   "actors": [
+    {
+     "who": "shopkeeper",
+     "at": "#cashier",
+     "anim": "point",
+     "expr": "determined"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "shopkeeper"
+   }
+  },
+  {
+   "place": "store",
+   "say": "And tissues cost more than gold.",
+   "actors": [
+    {
+     "who": "shopkeeper",
+     "at": "#cashier",
+     "anim": "shrug",
+     "expr": "neutral"
+    }
+   ],
+   "camera": {
+    "shot": "establish"
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "day",
+   "say": "Then my little sister Mia caught a cold.",
+   "actors": [
+    {
+     "who": "mia",
+     "at": "#bed",
+     "anim": "lie",
+     "expr": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "mia"
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "day",
+   "say": "Forty sneezes a day.",
+   "fadeOut": [
+    "#ffffff",
+    0.2
+   ],
+   "actors": [
+    {
+     "who": "mia",
+     "at": "#middle",
+     "anim": "shrug",
+     "expr": "worried"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "mia"
+   },
+   "sfx": [
+    {
+     "name": "pop",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "place": "park",
+   "say": "Mum found her in the park,",
+   "fadeIn": [
+    "#ffffff",
+    0.25
+   ],
+   "actors": [
+    {
+     "who": "mia",
+     "at": "#fountain",
+     "anim": "idle",
+     "expr": "surprised"
+    },
+    {
+     "who": "mum",
+     "at": [
+      6,
+      0,
+      10
+     ],
+     "face": -120,
+     "anim": "point",
+     "expr": "worried"
+    }
+   ],
+   "camera": {
+    "shot": "two",
+    "on": [
+     "mia",
+     "mum"
+    ]
+   }
+  },
+  {
+   "place": "forest",
+   "say": "then in a forest,",
+   "fadeIn": [
+    "#ffffff",
+    0.2
+   ],
+   "actors": [
+    {
+     "who": "mia",
+     "at": "#fire",
+     "anim": "idle",
+     "expr": "surprised"
+    }
+   ],
+   "camera": {
+    "shot": "full",
+    "on": "mia"
+   }
+  },
+  {
+   "place": "cave",
+   "say": "then in a cave full of glowing crystals.",
+   "fadeIn": [
+    "#ffffff",
+    0.2
+   ],
+   "actors": [
+    {
+     "who": "mia",
+     "at": "#crystals",
+     "anim": "lookUp",
+     "expr": "surprised"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "on": "mia"
+   }
+  },
+  {
+   "place": "livingRoom",
+   "mood": "sunset",
+   "say": "Mum was so tired.",
+   "actors": [
+    {
+     "who": "mum",
+     "at": "#sofa",
+     "anim": "sit",
+     "seat": 2.3,
+     "expr": "sleepy"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "mum"
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "sunset",
+   "say": "But then I noticed something.",
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#desk",
+     "anim": "idle",
+     "expr": "determined",
+     "headPitch": 20
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "leo",
+    "side": "left"
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "sunset",
+   "say": "You don't go somewhere random. You go wherever you're thinking about.",
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#middle",
+     "anim": "talk",
+     "expr": "surprised"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "leo"
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "night",
+   "say": "And that night, Mia was staring at the moon.",
+   "fadeOut": [
+    "#ffffff",
+    0.25
+   ],
+   "actors": [
+    {
+     "who": "mia",
+     "at": "#window",
+     "anim": "lookUp",
+     "expr": "bliss"
+    }
+   ],
+   "camera": {
+    "shot": "over",
+    "from": "mia",
+    "on": [
+     3,
+     11,
+     -40
+    ]
+   },
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 2
+    }
+   ]
+  },
+  {
+   "place": "space",
+   "say": "Achoo.",
+   "fadeIn": [
+    "#ffffff",
+    0.3
+   ],
+   "actors": [
+    {
+     "who": "mia",
+     "at": [
+      0,
+      0,
+      2
+     ],
+     "face": 200,
+     "anim": "shrug",
+     "expr": "surprised"
+    },
+    {
+     "who": "grandpa",
+     "at": [
+      -4,
+      0,
+      -4
+     ],
+     "face": 120,
+     "anim": "wave",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "shot": "two",
+    "on": [
+     "mia",
+     "grandpa"
+    ]
+   },
+   "sfx": [
+    {
+     "name": "pop",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "place": "store",
+   "mood": "night",
+   "say": "So I broke the law. I bought all the pepper in town.",
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#aisle",
+     "anim": "hold",
+     "expr": "determined"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "leo",
+    "side": "left"
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "night",
+   "say": "I thought about Mia as hard as I could, and I sniffed.",
+   "fadeOut": [
+    "#ffffff",
+    0.2
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#middle",
+     "anim": "breathe",
+     "expr": "determined"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "leo",
+    "move": "in"
+   },
+   "sfx": [
+    {
+     "name": "riser",
+     "at": 1.2,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "place": "space",
+   "say": "Achoo! There she was, eating moon pizza with Grandpa.",
+   "fadeIn": [
+    "#ffffff",
+    0.3
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      3,
+      0,
+      4
+     ],
+     "face": 210,
+     "anim": "shrug",
+     "expr": "surprised"
+    },
+    {
+     "who": "mia",
+     "at": [
+      0,
+      0,
+      1
+     ],
+     "face": 30,
+     "anim": "talk",
+     "expr": "happy"
+    },
+    {
+     "who": "grandpa",
+     "at": [
+      -3,
+      0,
+      -1
+     ],
+     "face": 50,
+     "anim": "talk",
+     "expr": "grin"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "on": [
+     "leo",
+     "mia",
+     "grandpa"
+    ]
+   },
+   "sfx": [
+    {
+     "name": "pop",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "place": "space",
+   "say": "So I held her hand, thought about home, and sneezed again.",
+   "fadeOut": [
+    "#ffffff",
+    0.25
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      1.5,
+      0,
+      2.5
+     ],
+     "face": 250,
+     "anim": "idle",
+     "expr": "determined"
+    },
+    {
+     "who": "mia",
+     "at": [
+      -0.5,
+      0,
+      1.5
+     ],
+     "face": 70,
+     "anim": "idle",
+     "expr": "smile"
+    }
+   ],
+   "camera": {
+    "shot": "two",
+    "on": [
+     "leo",
+     "mia"
+    ]
+   },
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 2.6
+    }
+   ]
+  },
+  {
+   "place": "livingRoom",
+   "mood": "night",
+   "say": "We landed right on the sofa. Mum cried for an hour.",
+   "fadeIn": [
+    "#ffffff",
+    0.3
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      -2.8,
+      0,
+      -5.4
+     ],
+     "anim": "sit",
+     "seat": 2.3,
+     "expr": "grin"
+    },
+    {
+     "who": "mia",
+     "at": [
+      0,
+      0,
+      -5.4
+     ],
+     "anim": "sit",
+     "seat": 2.3,
+     "expr": "happy"
+    },
+    {
+     "who": "mum",
+     "at": [
+      3,
+      0,
+      -2.5
+     ],
+     "face": -150,
+     "anim": "cheer",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "shot": "establish"
+   }
+  },
+  {
+   "place": "street",
+   "say": "Now our family takes sneeze holidays every summer.",
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#home",
+     "anim": "wave",
+     "expr": "happy"
+    },
+    {
+     "who": "mia",
+     "at": [
+      -8.5,
+      0,
+      15
+     ],
+     "face": 90,
+     "anim": "cheer",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "on": [
+     "leo",
+     "mia"
+    ]
+   }
+  },
+  {
+   "place": "cloudland",
+   "say": "Last year we went to the clouds.",
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      1.5,
+      0,
+      0
+     ],
+     "face": 180,
+     "anim": "cheer",
+     "expr": "grin"
+    },
+    {
+     "who": "mia",
+     "at": [
+      -1.5,
+      0,
+      0
+     ],
+     "face": 180,
+     "anim": "cheer",
+     "expr": "happy"
+    }
+   ],
+   "camera": {
+    "shot": "full",
+    "on": [
+     "leo",
+     "mia"
+    ]
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "day",
+   "say": "Wait. Did you just sneeze?",
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#middle",
+     "anim": "point",
+     "expr": "surprised"
+    }
+   ],
+   "camera": {
+    "shot": "close",
+    "on": "leo",
+    "move": "static"
+   }
+  },
+  {
+   "place": "kidsRoom",
+   "mood": "day",
+   "say": "Quick, tell me in the comments where you landed.",
+   "actors": [
+    {
+     "who": "leo",
+     "at": "#middle",
+     "anim": "talk",
+     "expr": "grin"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "leo",
+    "move": "in"
+   }
+  }
+ ]
+}

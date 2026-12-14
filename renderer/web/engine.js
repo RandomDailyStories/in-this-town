@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SETS } from './sets.js';
 import { makeActor, poseActor, makeProp, clamp, lerp, smooth } from './kit.js';
 import { makeGiant, poseGiant, aimGiant } from './giant.js';
+import { buildPlace } from './places.js';
 
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const EASE = { linear: (t) => t, inout: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), out: (t) => 1 - Math.pow(1 - t, 3), in: (t) => t * t * t, smooth };
@@ -50,7 +51,16 @@ window.setup = async (ep, opt) => {
   S.composer.addPass(new OutputPass());
 
   S.sets = {};
+  // places (renderer/places.json, or the episode's own "places") are built from prefabs and parts
+  const prefabs = { ...(opt.prefabs ?? {}), ...(ep.prefabs ?? {}) };
+  for (const sh of ep.shots) if (sh.place) sh.set = `place:${sh.place}`;
   for (const name of new Set(ep.shots.map((s) => s.set))) {
+    if (name.startsWith('place:')) {
+      const pn = name.slice(6), def = ep.places?.[pn] ?? opt.places?.[pn];
+      if (!def) throw new Error(`unknown place "${pn}"`);
+      S.sets[name] = buildPlace(pn, def, prefabs, { seed: ep.seed ?? 7 });
+      continue;
+    }
     if (!SETS[name]) throw new Error(`unknown set "${name}"`);
     S.sets[name] = SETS[name]({ seed: ep.seed ?? 7 });
   }
@@ -63,6 +73,7 @@ window.setup = async (ep, opt) => {
     if (!look) throw new Error(`no look for cast member "${spec.who}"`);
     const a = look.kind === 'giant' ? makeGiant({ seed: Object.keys(ep.cast).indexOf(spec.who), ...look }) : makeActor(look);
     a.root.visible = false;
+    a.root.userData.actor = true;
     S.sets[sh.set].scene.add(a.root);
     S.cast[key] = a;
   }
@@ -80,6 +91,7 @@ window.setup = async (ep, opt) => {
   S.ctx = S.out.getContext('2d');
   for (const set of Object.values(S.sets)) {
     set.fillLight = new THREE.DirectionalLight('#b8c6e6', 0);
+    set.scene.updateMatrixWorld(true); // so the camera checks see everything where it really is
     set.scene.add(set.fillLight, set.fillLight.target);
     r.compile(set.scene, S.camera);
   }
@@ -129,6 +141,9 @@ function resolvePoint(p, set) {
 
 function placeActor(a, spec, set, lt, u) {
   a.root.visible = true;
+  const spotOf = (v) => { const an = set.anchors?.[v.slice(1)]; if (!an) throw new Error(`unknown spot ${v}`); return an; };
+  if (typeof spec.at === 'string') { const an = spotOf(spec.at); spec = { ...spec, at: an.pos, face: spec.face ?? an.yaw ?? 0 }; }
+  if (typeof spec.to === 'string') spec = { ...spec, to: spotOf(spec.to).pos };
   const m0 = spec.move?.[0] ?? 0, m1 = spec.move?.[1] ?? 1;
   const mu = (spec.easeMove ? EASE.inout : EASE.linear)(clamp((u - m0) / Math.max(1e-6, m1 - m0)));
   let pos, yaw = (spec.face ?? 0) * Math.PI / 180;
@@ -167,12 +182,16 @@ function placeActor(a, spec, set, lt, u) {
 }
 
 function applyCamera(c, u, lt, set) {
-  const e = (EASE[c.ease ?? 'inout'] ?? EASE.inout)(u);
+  const e = (EASE[c.ease ?? (c.shot ? 'smooth' : 'inout')] ?? EASE.inout)(u);
   const fr = frameOf(c.rel, set);
   const k = c.scaled && fr?.scale ? fr.scale : 1;
   const pt = (p) => (typeof p === 'string' ? resolvePoint(p, set) : toWorld(p, fr, k));
   let pos, look;
-  if (c.orbit) {
+  if (c.shot) {
+    const f = autoCamera(c, set, e);
+    pos = f.pos; look = f.look;
+    c = { ...c, fov: c.fov ?? f.fov, fovTo: c.fovTo ?? c.fov ?? f.fov, shake: c.shake ?? 0.025, collide: f.fixed ? false : c.collide };
+  } else if (c.orbit) {
     const o = c.orbit, ang = lerp(o.a0, o.a1 ?? o.a0, e) * Math.PI / 180, rad = lerp(o.r0, o.r1 ?? o.r0, e), y = lerp(o.y0, o.y1 ?? o.y0, e);
     pos = toWorld([Math.sin(ang) * rad, y, Math.cos(ang) * rad], fr ?? { pos: V(o.center ?? [0, 0, 0]), yaw: 0 }, k);
     if (fr && o.center) pos.add(V(o.center).multiplyScalar(k).applyAxisAngle(Y, fr.yaw));
@@ -182,6 +201,7 @@ function applyCamera(c, u, lt, set) {
     pos = toWorld(c.from, fr, k).lerp(toWorld(c.to ?? c.from, fr, k), e);
     look = pt(c.look).lerp(pt(c.lookTo ?? c.look), e);
   }
+  if (c.collide !== false) pos = avoidWalls(pos, look, set);
   const amp = (c.shake ?? 0.04) * (c.scaled ? Math.max(1, k * 3) : 1);
   pos.x += amp * (Math.sin(lt * 1.3) * 0.6 + Math.sin(lt * 2.9 + 1) * 0.4);
   pos.y += amp * (Math.sin(lt * 1.1 + 2) * 0.6 + Math.sin(lt * 3.7) * 0.3);
@@ -192,6 +212,189 @@ function applyCamera(c, u, lt, set) {
   S.camera.fov = lerp(c.fov ?? 50, c.fovTo ?? c.fov ?? 50, e);
   S.camera.updateProjectionMatrix();
   S.look = look;
+}
+
+// ---------- the automatic camera: say what to show, the engine finds where to stand ----------
+// "camera": {"shot": "close" | "medium" | "full" | "wide" | "low" | "high" | "top" | "detail" | "two" | "over" | "pov" | "establish",
+//            "on": "hero" | ["hero", "mum"] | "#spot" | "@hero.hand" | "<named item>", "from": "<who>" (over, pov),
+//            "side": "front" | "left" | "right" | "back" | degrees, "move": "in" | "out" | "left" | "right" | "up" | "down" | "static"}
+const D2R = Math.PI / 180, BOX = new THREE.Box3(), _c = new THREE.Vector3(), _s = new THREE.Vector3();
+function headOf(a) {
+  a.root.updateMatrixWorld(true);
+  return a.isGiant ? a.point('face') : a.neck.localToWorld(new THREE.Vector3(0, 0.66, 0.2));
+}
+function subject(ref, set) {
+  if (typeof ref !== 'string') { const b = V(ref); return { base: b.clone(), center: b.clone(), head: b.clone(), height: 3, width: 3, headSize: 2, yaw: 0 }; }
+  if (ref.startsWith('#')) {
+    const an = set.anchors?.[ref.slice(1)];
+    if (!an) throw new Error(`camera on ${ref}: no such spot`);
+    const b = V(an.pos);
+    return { base: b, center: b.clone().add(V([0, 2.6, 0])), head: b.clone().add(V([0, 4.4, 0])), height: 5.1, width: 4, headSize: 2.6, yaw: (an.yaw ?? 0) * D2R };
+  }
+  if (ref.startsWith('@')) {
+    const p = resolvePoint(ref, set), a = S.cast[`${S.cur.set}:${ref.slice(1).split('.')[0]}`];
+    const k = a?.isGiant ? a.L.height / 5.1 : 1;
+    return { base: p.clone(), center: p.clone(), head: p.clone(), height: 1.4 * k, width: 1.4 * k, headSize: 1.4 * k, yaw: a?.root.rotation.y ?? 0, part: true };
+  }
+  const a = S.cast[`${S.cur.set}:${ref}`], obj = a?.root ?? set.named?.[ref];
+  if (!obj) throw new Error(`camera on "${ref}": no actor or named item of that name in this shot`);
+  obj.updateMatrixWorld(true);
+  BOX.setFromObject(obj); BOX.getCenter(_c); BOX.getSize(_s);
+  const lying = !!a && Math.abs(a.root.rotation.x) > 0.5;
+  const height = lying ? Math.max(_s.x, _s.z) : _s.y;
+  return { base: V([_c.x, BOX.min.y, _c.z]), center: _c.clone(), head: a ? headOf(a) : V([_c.x, BOX.max.y - _s.y * 0.2, _c.z]), height, width: Math.max(_s.x, _s.z),
+    headSize: a ? (a.isGiant ? a.L.height * 0.16 : 2.6) : _s.y * 0.6, yaw: obj.rotation.y, lying, actor: a };
+}
+const SIDE = { front: 0, left: -50, right: 50, back: 180, behind: 180 };
+function autoCamera(c, set, e) {
+  const aspect = S.W / S.H, first = S.cur.actors?.[0]?.who;
+  const fit = (E, Wd, fovDeg) => { const vf = fovDeg * D2R, hf = 2 * Math.atan(Math.tan(vf / 2) * aspect); return Math.max(E / 2 / Math.tan(vf / 2), Wd / 2 / Math.tan(hf / 2)); };
+  const push = c.move === 'out' ? lerp(0.94, 1.08, e) : c.move === 'static' || c.move === 'left' || c.move === 'right' || c.move === 'up' || c.move === 'down' ? 1 : lerp(1.08, 0.94, e);
+  if (c.shot === 'establish' || (c.shot === 'wide' && c.on == null && !first)) {
+    const v = set.views?.[c.view ?? 'wide'];
+    if (v) { const p0 = V(v.from), p1 = V(v.to ?? v.from); const look = V(v.look); const pos = p0.lerp(p1, e); if (!v.to) pos.sub(look).multiplyScalar(push).add(look); return { pos, look, fov: v.fov ?? 60, fixed: true }; }
+    const b = set.bounds; const ctr = b ? V([(b.min[0] + b.max[0]) / 2, 3, (b.min[2] + b.max[2]) / 2]) : V([0, 3, 0]);
+    return { pos: b ? V([b.max[0] - 1, b.max[1] - 1, b.max[2] - 1]) : V([18, 10, 26]), look: ctr, fov: 62 };
+  }
+  if (c.shot === 'pov' || c.shot === 'over') {
+    const A = subject(c.from ?? first, set), B = subject(c.on, set);
+    const tgt = B.part ? B.head : B.actor ? B.head : B.center;
+    const dir = tgt.clone().sub(A.head).setY(0).normalize();
+    if (c.shot === 'pov') return { pos: A.head.clone().addScaledVector(dir, 0.7).add(V([0, 0.1, 0])), look: tgt, fov: c.fov ?? 62 };
+    const side = V([dir.z, 0, -dir.x]).multiplyScalar(c.side === 'left' ? -1 : 1);
+    const k = A.headSize / 2.6;
+    return { pos: A.head.clone().addScaledVector(dir, -4.4 * k * push).addScaledVector(side, 2.1 * k).add(V([0, 0.2 * k, 0])), look: tgt.clone().add(V([0, -0.3, 0])), fov: c.fov ?? 46, own: [A.actor, B.actor] };
+  }
+  const refs = Array.isArray(c.on) && typeof c.on[0] === 'string' ? c.on : [c.on ?? first];
+  let own;
+  if (refs[0] == null) return autoCamera({ ...c, shot: 'establish' }, set, e);
+  const subs = refs.map((r) => subject(r, set));
+  own = subs.map((x) => x.actor).filter(Boolean);
+  let tgt, E, Wd, elev, fov, yaw, alt = 0;
+  if (subs.length > 1 || c.shot === 'two') {
+    const heads = subs.map((s) => (s.actor ? s.head : s.center));
+    tgt = heads.reduce((p, q) => p.add(q), V([0, 0, 0])).multiplyScalar(1 / heads.length).add(V([0, -0.8, 0]));
+    let spread = 0; for (const p of heads) for (const q of heads) spread = Math.max(spread, Math.hypot(p.x - q.x, p.z - q.z));
+    const H = Math.max(...subs.map((s) => s.height));
+    E = H * 1.05; Wd = spread + subs[0].width * 1.6; elev = 0.9; fov = 50;
+    // look from the side the pair is facing, square to the line between them
+    const fx = subs.reduce((t, s) => t + Math.sin(s.yaw), 0), fz = subs.reduce((t, s) => t + Math.cos(s.yaw), 0);
+    const a0 = heads[0], a1 = heads[heads.length - 1], ln = Math.atan2(a1.x - a0.x, a1.z - a0.z);
+    yaw = ln + Math.PI / 2;
+    if (Math.sin(yaw) * fx + Math.cos(yaw) * fz < 0) yaw += Math.PI;
+  } else {
+    const s = subs[0], H = s.height;
+    yaw = s.yaw;
+    if (s.lying) { // someone lying down: look down on them from above their chest
+      const E2 = c.shot === 'close' ? 3.2 : c.shot === 'full' || c.shot === 'wide' ? H * 1.4 : 5.5;
+      const t2 = c.shot === 'close' ? s.head.clone() : s.head.clone().lerp(s.center, 0.5);
+      const toFeet = s.center.clone().sub(s.head).setY(0).normalize();
+      const d = fit(E2, E2 * 0.8, 42) * push;
+      return { pos: t2.clone().add(V([0, d * 0.88, 0])).addScaledVector(toFeet, d * 0.45), look: t2, fov: 42 };
+    }
+    switch (c.shot ?? 'medium') {
+      case 'close': tgt = s.head.clone().add(V([0, -0.15 * s.headSize / 2.6, 0])); E = s.headSize * 1.15; Wd = s.headSize * 1.3; elev = 0.2 * s.headSize / 2.6; fov = 40; alt = 22; break;
+      case 'full': tgt = s.base.clone().add(V([0, H * 0.5, 0])); E = H * 1.3; Wd = s.width * 1.6; elev = H * 0.08; fov = 50; alt = 20; break;
+      case 'wide': tgt = s.base.clone().add(V([0, H * 0.45, 0])); E = Math.max(H * 3, 16); Wd = E * 0.6; elev = H * 0.45 + 1.5; fov = 58; alt = 15; break;
+      case 'low': tgt = s.base.clone().add(V([0, H * 0.62, 0])); E = H * 1.45; Wd = s.width * 1.6; elev = -H * 0.45; fov = 58; alt = 15; break;
+      case 'high': tgt = s.base.clone().add(V([0, H * 0.4, 0])); E = H * 1.7; Wd = s.width * 2; elev = H * 1.3; fov = 50; alt = 15; break;
+      case 'top': tgt = s.center.clone(); E = Math.max(H, s.width) * 2.4; Wd = E * 0.6; fov = 55; break;
+      case 'detail': tgt = (s.part ? s.head : s.center).clone(); E = c.size ?? Math.max(1.2, Math.min(H, 4) * 1.3); Wd = E * 0.8; elev = E * 0.25; fov = 38; alt = 25; break;
+      default: tgt = s.actor ? s.head.clone().lerp(s.base, 0.32) : s.center.clone(); E = s.actor ? H * 0.72 : H * 1.2; Wd = Math.max(s.width * 1.3, H * 0.6); elev = H * 0.06; fov = 45; alt = 20;
+    }
+  }
+  const d0 = fit(E, Wd, c.fov ?? fov), d = d0 * push;
+  if (c.shot === 'top') return { pos: tgt.clone().add(V([0, d, 0.02 * d])), look: tgt, fov: c.fov ?? fov };
+  const side = typeof c.side === 'number' ? c.side : SIDE[c.side] ?? (S.shotIndex % 2 ? alt : -alt);
+  let ang = yaw + side * D2R, lift = 0;
+  // a clear view: try angles around the subject until nothing stands in between. Tested at the
+  // farthest point of the camera's move, so the choice holds for the whole shot.
+  if (c.collide !== false) {
+    const at = (a, y) => tgt.clone().add(V([Math.sin(a) * d0 * 1.1, elev + y, Math.cos(a) * d0 * 1.1]));
+    let found = false;
+    // the whole framed area must be in view: its middle, its bottom and both sides, not just one line
+    const framed = (a) => { const sd = V([Math.cos(a), 0, -Math.sin(a)]); return [tgt, tgt.clone().add(V([0, -E * 0.42, 0])), tgt.clone().addScaledVector(sd, Wd * 0.38), tgt.clone().addScaledVector(sd, -Wd * 0.38)]; };
+    for (const [da, dy] of VIEWS) { const a = ang + da * D2R, p = at(a, dy * d0); if (framed(a).every((q) => clearLine(q, p, set, own))) { ang = a; lift = dy * d0; found = true; break; } }
+    if (!found) { // nothing is clear: step in front of whatever is in the way
+      const p = at(ang, 0), dir = p.clone().sub(tgt).normalize();
+      RC.set(tgt, dir); RC.near = 0.3; RC.far = d0 * 1.1;
+      const h = RC.intersectObjects(occludersOf(set), false)[0];
+      if (h) { const k = Math.max(1.2, h.distance - 0.5) / d0; return { pos: tgt.clone().add(V([Math.sin(ang) * d0 * k, elev * k, Math.cos(ang) * d0 * k])), look: tgt, fov: c.fov ?? fov, own }; }
+    }
+  }
+  if (c.move === 'left') ang += lerp(10, -10, e) * D2R; else if (c.move === 'right') ang += lerp(-10, 10, e) * D2R;
+  const pos = tgt.clone().add(V([Math.sin(ang) * d, elev + lift, Math.cos(ang) * d]));
+  if (c.move === 'up') pos.y += lerp(-0.25, 0.25, e) * E; else if (c.move === 'down') pos.y += lerp(0.25, -0.25, e) * E;
+  return { pos, look: tgt, fov: c.fov ?? fov, own };
+}
+const VIEWS = [[0, 0], [25, 0], [-25, 0], [0, 0.35], [50, 0], [-50, 0], [25, 0.45], [-25, 0.45], [0, 0.7], [70, 0.2], [-70, 0.2], [50, 0.7], [-50, 0.7], [0, 1.1]];
+const _hit = new THREE.Vector3();
+function clearLine(from, to, set, own = []) {
+  const dir = to.clone().sub(from), dist = dir.length();
+  dir.divideScalar(dist);
+  RC.set(from, dir); RC.near = 0.3; RC.far = dist;
+  if (RC.intersectObjects(occludersOf(set), false).length) return false;
+  if (set.bounds) { const b = set.bounds; if (to.x < b.min[0] || to.x > b.max[0] || to.z < b.min[2] || to.z > b.max[2] || to.y > b.max[1]) return false; }
+  for (const [key, a] of Object.entries(S.cast)) { // other people in the way
+    if (!key.startsWith(`${S.cur.set}:`) || !a.root.visible || own.includes(a) || a.isGiant) continue;
+    BOX.setFromObject(a.root);
+    if (RC.ray.intersectBox(BOX, _hit) && _hit.distanceTo(from) < dist - 0.5 && _hit.distanceTo(from) > 0.8) return false;
+  }
+  return true;
+}
+
+// The camera never goes inside a wall, a house or the ground: it moves in front of whatever is between
+// it and what it looks at, and stays inside a room's walls.
+const RC = new THREE.Raycaster();
+function solidsOf(set) {
+  if (set._solids) return set._solids;
+  const out = [];
+  const walk = (o) => {
+    if (o.userData?.actor || o.isPoints || o.isLight) return;
+    if (o.isMesh && (set.solids ? set.solids.includes(o) : (() => {
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (!m || m.side === THREE.BackSide || m.transparent) return false;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      if (o.isInstancedMesh) return true;
+      const sc = Math.max(Math.abs(o.scale.x), Math.abs(o.scale.y), Math.abs(o.scale.z));
+      return o.geometry.boundingSphere.radius * sc >= 2.5;
+    })())) out.push(o);
+    for (const ch of o.children) walk(ch);
+  };
+  walk(set.scene);
+  set._solids = out;
+  return out;
+}
+// everything bigger than a hand hides what is behind it (for choosing a clear view)
+function occludersOf(set) {
+  if (set._occ) return set._occ;
+  const out = [];
+  const walk = (o) => {
+    if (o.userData?.actor || o.isPoints || o.isLight) return;
+    if (o.isMesh) {
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (m && m.side !== THREE.BackSide && !(m.transparent && m.opacity < 0.6)) {
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const sc = Math.max(Math.abs(o.scale.x), Math.abs(o.scale.y), Math.abs(o.scale.z));
+        if (o.isInstancedMesh || o.geometry.boundingSphere.radius * sc >= 0.45) out.push(o);
+      }
+    }
+    for (const ch of o.children) walk(ch);
+  };
+  walk(set.scene);
+  set._occ = out;
+  return out;
+}
+function avoidWalls(pos, look, set) {
+  const dir = pos.clone().sub(look), dist = dir.length();
+  if (dist < 0.6) return pos;
+  dir.divideScalar(dist);
+  RC.set(look, dir); RC.near = 0.25; RC.far = dist;
+  const hit = RC.intersectObjects(solidsOf(set), false)[0];
+  let p = hit ? look.clone().addScaledVector(dir, Math.max(0.9, hit.distance - 0.6)) : pos;
+  const b = set.bounds;
+  if (b) p = V([clamp(p.x, b.min[0], b.max[0]), clamp(p.y, b.min[1], b.max[1]), clamp(p.z, b.min[2], b.max[2])]);
+  return p;
 }
 
 function placeProps(i, sh, set, lt, u) {
@@ -223,7 +426,8 @@ window.frame = (t, quality = 0.92) => {
   for (const [key, a] of Object.entries(S.cast)) if (key.startsWith(`${sh.set}:`)) a.root.visible = false;
   for (const spec of sh.actors ?? []) placeActor(S.cast[`${sh.set}:${spec.who}`], spec, set, lt, u);
   placeProps(i, sh, set, lt, u);
-  applyCamera(sh.camera, u, lt, set);
+  S.shotIndex = i;
+  applyCamera(sh.camera ?? (sh.actors?.length ? { shot: 'medium', on: sh.actors[0].who } : { shot: 'establish' }), u, lt, set);
   set.fillLight.position.copy(S.camera.position);
   set.fillLight.target.position.copy(S.look);
   set.fillLight.intensity = sh.fill ?? set.fill?.(sh.mood ?? 'day') ?? 0;
@@ -236,7 +440,7 @@ window.frame = (t, quality = 0.92) => {
 
   S.renderPass.scene = set.scene;
   S.bokeh.scene = set.scene;
-  const dof = sh.camera.dof;
+  const dof = sh.camera?.dof;
   S.bokeh.enabled = !!dof;
   if (dof) {
     const focusOn = dof.on ? resolvePoint(dof.on, set) : S.look;

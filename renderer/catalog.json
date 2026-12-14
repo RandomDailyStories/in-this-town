@@ -1,15 +1,18 @@
 {
   "_about": "Everything an episode can use. The checker (ci/validate.mjs) and the brain read this; the renderer uses defaults and presets. Positions are [x, y, z]; a character is 5.1 tall and faces +z when face is 0; face is in degrees (90 = facing +x).",
+  "places": "PREFERRED for new episodes: \"place\":  \"<name>\" instead of \"set\". The library is renderer/places.json (livingRoom, kitchen, kidsRoom, schoolRoom, hallway, basement, store, office, hospital, attic, street, park, forest, beach, mountainTop, farm, space, cloudland, cave), each with named spots: put actors \"at\":  \"#spot\" (they also take the spot's facing). Moods for places: day, sunset, night, dawn, storm, dim, space, underwater. A story that needs somewhere new defines it in the episode under \"places\" in the same shape (kind room/outdoor/space/sky, size, floor, walls, openings, sky, items, spots, views) and fills it with prefabs (renderer/prefabs.json: furniture, buildings, vehicles, nature, story objects) and parts (box, ball, cyl, cone, wedge, torus, disc, plane, text, light; materials plastic, smooth, metal, gold, glass, neon, wood, brick, tile, grass, sand, snow, stone, concrete, dirt, fabric, carpet, leaves, water, paper, ice). New objects go under \"prefabs\" in the episode as {\"about\", \"size\", \"parts\"}. Give an item a \"name\" to point the camera at it.",
+  "camera": "PREFERRED: say what to show and let the engine place the camera: {\"shot\":  \"close\" | \"medium\" | \"full\" | \"wide\" | \"low\" | \"high\" | \"top\" | \"detail\" | \"two\" | \"over\" | \"pov\" | \"establish\", \"on\":  \"<who>\" | [\"<who>\", \"<who>\"] | \"#spot\" | \"@who.hand\" | \"<named item>\", \"from\":  \"<who>\" (over, pov), \"side\":  \"front\" | \"left\" | \"right\" | degrees, \"move\":  \"in\" (default) | \"out\" | \"left\" | \"right\" | \"up\" | \"down\" | \"static\", \"view\":  \"wide\" | \"aerial\" (establish)}. It frames the subject, finds an angle where nothing is in the way, never goes through walls and stays inside rooms. \"on\" must be whatever the line is about. A shot without a camera gets a medium shot of its first actor. Hand-made cameras (from/look, presets) still work and are kept out of walls too.",
   "defaults": {
     "voice": "am_adam",
     "pitch": 2,
-    "speed": 0.9,
-    "pause": 0.32,
+    "speed": 1,
+    "pause": 0.16,
     "fps": 30,
-    "music": {"style": "piano", "bpm": 76, "gain": 0.7, "prog": [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]]},
+    "music": {"file": "music/main.mp3", "gain": 0.3, "duck": 0.45},
+    "pianoMusic": {"style": "piano", "bpm": 76, "gain": 0.7, "prog": [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]]},
     "speakers": {
       "_about": "A shot with \"speaker\" is spoken by that voice instead of the narrator: a cast name (a giant speaks as \"giant\" unless its cast entry sets \"voice\") or one of these keys. Its mouth moves if it is a giant in the shot.",
-      "narrator": {"voice": "am_adam", "pitch": 2, "speed": 0.9},
+      "narrator": {"voice": "am_liam", "pitch": 6, "speed": 1},
       "giant": {"voice": "bm_george", "pitch": -6, "speed": 0.82},
       "girl": {"voice": "af_heart", "pitch": 2.5, "speed": 1},
       "boy": {"voice": "am_puck", "pitch": 3, "speed": 1},
@@ -24,39 +27,39 @@
       "about": "An underground town: a 20-floor round shaft (radius 30, floors every 10 up to y 200) around a spiral staircase (radius 2 to 10). Balconies ring every floor with lit doors and windows and people looking in. A warning sign and an empty guard chair on the top floor (anchor #top).",
       "moods": ["day", "night"],
       "anchors": {"top": "the top floor (y 190) by the last bridge: in its frame +x runs from the stairs (x 10) out to the balcony (x 20 to 30); the sign is at [23, 4.6, -4.6], the chair at [24, 0, 4.2]"},
-      "places": {"on the stairs": "actor \"path\":  {\"stairs\":  [y0, y1], \"r\":  6} - climbs (or goes down) from height y0 to y1 during the shot; [60, 60] stands still at height 60", "top floor walk": "actor \"rel\":  \"#top\", \"at\":  [15, 0, 0.5], \"to\":  [26.5, 0, 0.2]"}
+      "places": {"on the stairs": "actor \"path\":   {\"stairs\":   [y0, y1], \"r\":   6} - climbs (or goes down) from height y0 to y1 during the shot; [60, 60] stands still at height 60", "top floor walk": "actor \"rel\":   \"#top\", \"at\":   [15, 0, 0.5], \"to\":   [26.5, 0, 0.2]"}
     },
     "cafe": {
       "about": "The cafeteria: a big room (x -24..24, z -16..16, height 14) with long tables, people eating, bunting, a soup sign and a clock. The back wall (z -16) is one huge window onto a dead grey world: ruins and dead trees. An air vent with a turning fan high on the right wall at [23.7, 10.8, -6].",
       "moods": ["day"],
-      "places": {"hero's seat": "\"at\":  [-3.8, 0, -8], \"face\":  -90 with a sitting anim (sit, sitEat, sitTalk, sitShrug, sitCatch, sitHold)", "aisle": "walk along x 0 from z 13 to z -14"}
+      "places": {"hero's seat": "\"at\":   [-3.8, 0, -8], \"face\":   -90 with a sitting anim (sit, sitEat, sitTalk, sitShrug, sitCatch, sitHold)", "aisle": "walk along x 0 from z 13 to z -14"}
     },
     "classroom": {
       "about": "A school room (x -18..18, z -14..14, height 13): a chalkboard at z -14 with RULES OF THE TOWN (1. READING 2. COUNTING 3. NEVER, EVER OPEN THE BIG DOOR, and a crossed-out round door), a letters banner, pupils at desks facing the board.",
       "moods": ["day"],
-      "places": {"teacher": "\"at\":  [-13.5, 0, -10.5], \"face\":  90, \"anim\":  \"point\", \"headYaw\":  -50"}
+      "places": {"teacher": "\"at\":   [-13.5, 0, -10.5], \"face\":   90, \"anim\":   \"point\", \"headYaw\":   -50"}
     },
     "vault": {
-      "about": "A long metal corridor (x -9..9, z 12 to -60) with pipes, red warning lamps, dust in the air and hazard stripes, ending in a big round door with a red wheel (centre [0, 5, -59.3], sign DO NOT OPEN. EVER.). Shot fields: \"door\":  {\"wheel\":  [u0, u1]} turns the wheel, {\"open\":  [u0, u1]} swings it open onto blinding daylight (u = fraction of the shot).",
+      "about": "A long metal corridor (x -9..9, z 12 to -60) with pipes, red warning lamps, dust in the air and hazard stripes, ending in a big round door with a red wheel (centre [0, 5, -59.3], sign DO NOT OPEN. EVER.). Shot fields: \"door\":   {\"wheel\":   [u0, u1]} turns the wheel, {\"open\":   [u0, u1]} swings it open onto blinding daylight (u = fraction of the shot).",
       "moods": ["day"],
-      "places": {"walk to the door": "\"at\":  [0, 0, -12], \"to\":  [0, 0, -42]", "at the wheel": "\"at\":  [0, 0, -56.4], \"face\":  180, \"anim\":  \"wheel\"", "beside the opening door": "\"at\":  [3.4, 0, -52.5], \"face\":  205"}
+      "places": {"walk to the door": "\"at\":   [0, 0, -12], \"to\":   [0, 0, -42]", "at the wheel": "\"at\":   [0, 0, -56.4], \"face\":   180, \"anim\":   \"wheel\"", "beside the opening door": "\"at\":   [3.4, 0, -52.5], \"face\":   205"}
     },
     "outside": {
-      "about": "The surface: grass, flowers, trees, birds, clouds, sky. A concrete bunker in a grassy hill with a round door (front at z 18.8, centre height 6.6). Shot fields: \"door\":  {\"open\":  1} open, {\"open\":  1, \"close\":  [u0, u1]} closes during the shot.",
+      "about": "The surface: grass, flowers, trees, birds, clouds, sky. A concrete bunker in a grassy hill with a round door (front at z 18.8, centre height 6.6). Shot fields: \"door\":   {\"open\":   1} open, {\"open\":   1, \"close\":   [u0, u1]} closes during the shot.",
       "moods": ["day", "sunset"],
-      "places": {"out of the door": "\"at\":  [0, 0, 20.5], \"to\":  [0, 0, 27]", "knocking": "\"at\":  [1.2, 0, 20.7], \"face\":  180, \"anim\":  \"knock\"", "sitting by the door": "\"at\":  [-4, 0, 19.9], \"face\":  0, \"anim\":  \"sitSad\""}
+      "places": {"out of the door": "\"at\":   [0, 0, 20.5], \"to\":   [0, 0, 27]", "knocking": "\"at\":   [1.2, 0, 20.7], \"face\":   180, \"anim\":   \"knock\"", "sitting by the door": "\"at\":   [-4, 0, 19.9], \"face\":   0, \"anim\":   \"sitSad\""}
     },
     "town": {
-      "about": "A seaside town: a cobbled street along z (x -6..6) from the beach (z -150, the sea beyond) to the hills (z 150), with a square in the middle (z -18..18): a clock tower at [17, 0, -6] (clock face at height 24, facing the square), a well at [-13, 0, 6], benches. Rows of houses face the street on both sides (fronts at x -9.2 and 9.2, roofs 13-20 high), street lamps, trees. Open fields beyond the houses (|x| > 30): room for a giant (a 100-tall giant there towers over the roofs). Shot fields: \"clock\":  [hours, minutes] sets the clock, \"clockRun\":  minutes per second makes it tick on.",
+      "about": "A seaside town: a cobbled street along z (x -6..6) from the beach (z -150, the sea beyond) to the hills (z 150), with a square in the middle (z -18..18): a clock tower at [17, 0, -6] (clock face at height 24, facing the square), a well at [-13, 0, 6], benches. Rows of houses face the street on both sides (fronts at x -9.2 and 9.2, roofs 13-20 high), street lamps, trees. Open fields beyond the houses (|x| > 30): room for a giant (a 100-tall giant there towers over the roofs). Shot fields: \"clock\":   [hours, minutes] sets the clock, \"clockRun\":   minutes per second makes it tick on.",
       "moods": ["day", "sunset", "night", "snow", "snownight"],
       "anchors": {"square": "the middle of the square", "beach": "the end of the street at the beach (yaw 180: facing the sea)", "hills": "the north end of the street", "home": "the sidewalk in front of the hero's house (right side, first house north of the square); in its frame +z is towards the house door... it faces the street (-x)", "fieldLeft": "open field west of the town, facing the town", "fieldRight": "open field east of the town, facing the town"},
-      "places": {"in the square": "\"at\":  [0, 0, 4]", "walking down the street": "\"at\":  [1.5, 0, 40], \"to\":  [1.5, 0, 20]", "at the front door": "\"rel\":  \"#home\", \"at\":  [0, 0, 0], \"face\":  -90", "at the well": "\"at\":  [-9.5, 0, 6], \"face\":  -90", "giant behind the houses": "giant \"at\":  [-55, 0, 10], \"face\":  90 (left) or [55, 0, 10], \"face\":  -90 (right)", "giant at the end of the street": "giant \"at\":  [0, 0, -110], \"face\":  0, walking: \"to\":  [0, 0, -70]", "giant in the sea": "giant \"at\":  [0, -25, -320], \"face\":  0 (waist deep: lower y)", "giant over the square": "giant \"at\":  [-40, 0, -5], \"face\":  90, \"anim\":  \"lean\" or \"reach\"", "giant peeking at the hero's window": "giant \"anim\":  \"peek\", \"rel\":  \"#home\", \"headAt\":  [-6, 9, 0], \"face\":  90"}
+      "places": {"in the square": "\"at\":   [0, 0, 4]", "walking down the street": "\"at\":   [1.5, 0, 40], \"to\":   [1.5, 0, 20]", "at the front door": "\"rel\":   \"#home\", \"at\":   [0, 0, 0], \"face\":   -90", "at the well": "\"at\":   [-9.5, 0, 6], \"face\":   -90", "giant behind the houses": "giant \"at\":   [-55, 0, 10], \"face\":   90 (left) or [55, 0, 10], \"face\":   -90 (right)", "giant at the end of the street": "giant \"at\":   [0, 0, -110], \"face\":   0, walking: \"to\":   [0, 0, -70]", "giant in the sea": "giant \"at\":   [0, -25, -320], \"face\":   0 (waist deep: lower y)", "giant over the square": "giant \"at\":   [-40, 0, -5], \"face\":   90, \"anim\":   \"lean\" or \"reach\"", "giant peeking at the hero's window": "giant \"anim\":   \"peek\", \"rel\":   \"#home\", \"headAt\":   [-6, 9, 0], \"face\":   90"}
     },
     "bedroom": {
-      "about": "The hero's bedroom, upstairs: bed with a quilt (headboard at the back left), a lamp on the nightstand, a desk with three crayon drawings on the wall, curtains, a rug. The big window is in the back wall (centre [2, 5.75, -9.2], 6 wide and 5.5 tall, sill at height 3) and looks out over the street 10 below and the houses across. A giant can bring its face right up to the window from outside. Shot field \"lamp\":  false turns the lamp off.",
+      "about": "The hero's bedroom, upstairs: bed with a quilt (headboard at the back left), a lamp on the nightstand, a desk with three crayon drawings on the wall, curtains, a rug. The big window is in the back wall (centre [2, 5.75, -9.2], 6 wide and 5.5 tall, sill at height 3) and looks out over the street 10 below and the houses across. A giant can bring its face right up to the window from outside. Shot field \"lamp\":   false turns the lamp off.",
       "moods": ["night", "day", "snownight"],
       "anchors": {"window": "the window, on the wall", "bed": "the bed"},
-      "places": {"in bed": "\"at\":  [-6.2, 2.9, -2.0], \"face\":  0, \"anim\":  \"lie\" (the head on the pillow, the quilt up to the chest)", "sitting up in bed": "\"at\":  [-6.2, 0.35, -3.8], \"face\":  0, \"anim\":  \"sit\", \"seat\":  2.4", "at the window": "\"at\":  [2, 0, -5.8], \"face\":  180 (looking out)", "hiding by the bed": "\"at\":  [-2.5, 0, -1], \"face\":  160, \"anim\":  \"hide\"", "giant at the window": "giant \"anim\":  \"peek\", \"headAt\":  [2, 6.1, -14], \"face\":  0 (its face fills the window)", "giant tapping on the window": "giant \"anim\":  \"tap\", \"headAt\":  [2, 9, -22], \"face\":  0"}
+      "places": {"in bed": "\"at\":   [-6.2, 2.9, -2.0], \"face\":   0, \"anim\":   \"lie\" (the head on the pillow, the quilt up to the chest)", "sitting up in bed": "\"at\":   [-6.2, 0.35, -3.8], \"face\":   0, \"anim\":   \"sit\", \"seat\":   2.4", "at the window": "\"at\":   [2, 0, -5.8], \"face\":   180 (looking out)", "hiding by the bed": "\"at\":   [-2.5, 0, -1], \"face\":   160, \"anim\":   \"hide\"", "giant at the window": "giant \"anim\":   \"peek\", \"headAt\":   [2, 6.1, -14], \"face\":   0 (its face fills the window)", "giant tapping on the window": "giant \"anim\":   \"tap\", \"headAt\":   [2, 9, -22], \"face\":   0"}
     }
   },
   "anims": ["idle", "talk", "walk", "run", "climb", "lookUp", "point", "shrug", "hold", "catch", "clipboard", "knock", "wheel", "breathe", "wave", "cheer", "lean", "sit", "sitEat", "sitTalk", "sitShrug", "sitCatch", "sitHold", "sitSad", "lie", "hide"],
@@ -120,15 +123,15 @@
     "town.home": {"rel": "#home", "from": [-9, 5, 8], "to": [-7, 5, 6], "look": [2, 5, 0], "fov": 52},
     "town.clock": {"from": [6, 18, 0], "to": [7, 20, -3], "look": [13.4, 24, -6], "fov": 40},
     "town.well": {"from": [-6, 6, 16], "to": [-8, 5, 13], "look": [-13, 2, 6], "fov": 50},
-    "bedroom.wide": {"from": [7.2, 7.6, 6.8], "to": [6.4, 7.2, 6.0], "look": [-1.5, 4.2, -6.5], "fov": 62},
-    "bedroom.bed": {"from": [-5.8, 9.6, -2.4], "to": [-5.9, 9.2, -2.9], "look": [-6.2, 3.0, -5.7], "fov": 34},
+    "bedroom.wide": {"from": [7.2, 7.6, 6.8], "to": [6.4, 7.2, 6], "look": [-1.5, 4.2, -6.5], "fov": 62},
+    "bedroom.bed": {"from": [-5.8, 9.6, -2.4], "to": [-5.9, 9.2, -2.9], "look": [-6.2, 3, -5.7], "fov": 34},
     "bedroom.window": {"from": [3, 5.4, 3.5], "to": [2.6, 5.6, 1.5], "look": [2, 5.8, -12], "fov": 55},
     "bedroom.windowClose": {"from": [2.1, 5.8, -1.5], "to": [2.05, 5.9, -3.5], "look": [2, 6.1, -14], "fov": 52},
     "bedroom.fromBed": {"from": [-5, 4.2, -4], "to": [-4.8, 4.3, -4.4], "look": [2, 5.8, -9], "fov": 55},
     "bedroom.outside": {"from": [8, 2, -30], "to": [6, 3, -28], "look": [2, 6, -9], "fov": 55}
   },
   "giant": {
-    "about": "A huge, detailed, uncanny creature (our own design): a sculpted pale face with big glossy eyes that follow the camera, a jointed bony body, long fingers. Add one to cast with \"kind\":  \"giant\". It is the hook of every episode: show it in shot 1. Each story gives its giant its own look.",
+    "about": "A huge, detailed, uncanny creature (our own design): a sculpted pale face with big glossy eyes that follow the camera, a jointed bony body, long fingers. Add one to cast with \"kind\":   \"giant\". It is the hook of every episode: show it in shot 1. Each story gives its giant its own look.",
     "fields": "kind \"giant\"; height (20-220, default 100; a person is 5.1); skin, eyes (iris), clothesColor, hatColor, hairColor, scarf, glow (glowing eyes at night) as \"#rrggbb\"; mouth, build, clothes, hat, hair from the lists below; eyeSize (0.6-1.6), nose (0-2), headWidth (0.8-1.3), gaunt (0-2, hollow cheeks), cracks (0-3, stone-like skin)",
     "options": {
       "mouth": ["grin", "smile", "flat", "frown", "gape"],
@@ -139,6 +142,6 @@
     },
     "anims": ["idle", "walk", "stomp", "freeze", "lean", "peek", "reach", "tap", "grab", "crouch", "sit", "lie", "sleep", "laugh", "point", "cover"],
     "eyes": ["open", "wide", "sleepy", "squint", "closed"],
-    "shotFields": "in a shot an actor that is a giant also takes: \"headAt\":  [x, y, z] (moves the whole giant so its face is exactly there; with \"headTo\" it glides there during the shot), \"lookAt\":  \"camera\" | \"@who\" | \"@who.head\" | [x, y, z] (turns its head), \"gaze\":  the same for the eyes only (default: the camera), \"eyes\":  one of the eye states, \"mouthOpen\":  0-1, \"talk\":  true (moves the mouth; automatic when the shot's speaker is the giant), \"lean\":  degrees for lean/peek. Parts to aim at: @giant.face, @giant.head, @giant.eye, @giant.hand, @giant.handL, @giant.chest, @giant.feet"
+    "shotFields": "in a shot an actor that is a giant also takes: \"headAt\":   [x, y, z] (moves the whole giant so its face is exactly there; with \"headTo\" it glides there during the shot), \"lookAt\":   \"camera\" | \"@who\" | \"@who.head\" | [x, y, z] (turns its head), \"gaze\":   the same for the eyes only (default: the camera), \"eyes\":   one of the eye states, \"mouthOpen\":   0-1, \"talk\":   true (moves the mouth; automatic when the shot's speaker is the giant), \"lean\":   degrees for lean/peek. Parts to aim at: @giant.face, @giant.head, @giant.eye, @giant.hand, @giant.handL, @giant.chest, @giant.feet"
   }
 }

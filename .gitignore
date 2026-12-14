@@ -16,3 +16,6 @@ fonts/
 Thumbs.db
 desktop.ini
 *.log
+
+# licensed music: kept out of the public repo
+music/

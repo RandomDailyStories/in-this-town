@@ -1,6 +1,6 @@
 # Playbook: what gets these stories millions of views
 
-What the writer (`BRAIN.md`) follows. Each section comes from channels we studied. **Copy the shape, never the story:** no lighthouse giants, no window-tapping game giants, no hide-and-seek endings, and none of their lines or characters.
+What the writer (`BRAIN.md`) follows. Each section comes from channels we studied. **Copy the shape, never the story:** none of their premises, lines or characters (no lighthouse giants, no window-tapping giants, no town inside a town, no actor who quits the show).
 
 ---
 
@@ -128,35 +128,85 @@ The flop with the same title opening ("In This Town, Someone SECRETLY Turns Into
 
 ---
 
+## Study 2: goopie (@goopie_yt, Instagram goopie.yt), studied 2026-12-14
+
+**The channel:**
+- 58K subscribers on YouTube, 40 Shorts since 2026-11-11, often two a day, 1:36–2:40 long.
+- Their own figures, from their course site: 161M views in four weeks across TikTok, Instagram and YouTube.
+- Typical Short: 76K views.
+
+**How they make them:** their course (blockstorydojo.com) says it all.
+- An AI agent (Claude) builds each video in Blender from a written story.
+- The voice comes from ElevenLabs; one lesson is "Pick or design a voice".
+- So it's the same idea as ours: a written story, then a machine builds the video.
+
+| Short | Views | × typical |
+|---|---|---|
+| In this town, there is a town inside a town... | 9.1M | **120×** |
+| In this town…. No stop, I don't wanna do this anymore. I'm leaving | 2.4M | **32×** |
+| In this town, everyone lives in the comment section | 434K | 5.7× |
+| In this town, you steal eggs from monsters | 313K | 4.1× |
+| In this town, you throw food for animals | 302K | 4.0× |
+| In this town, everybody can write one word and it comes true… FOREVER | 289K | 3.8× |
+| *(the rest: giant egg, ball pit, sled, mattresses, money mountain, potatoes, the moon, the ocean…)* | 19K–245K | |
+
+**The lesson:** the stories are random, and that's fine. What the hits share:
+1. **A playful, impossible premise in the first words.** Giant things, odd town jobs, magic powers, a town inside a town. No monster needed.
+2. **Comedy.** A named kid narrator ("My name is Ben") who complains, makes asides ("Sorry." "Of course I did. I always do.") and says sound effects out loud ("Ding." "Boom.").
+3. **It escalates, then the world gets bigger.**
+   - Tiny towns turn out to be inside bigger towns, all the way up to the viewer's phone.
+   - Or the film set turns out to be inside a bigger set.
+4. **The ending talks to the viewer.**
+   - Breaking the fourth wall: "you've been watching us the whole time", "don't scroll".
+   - A comment prompt: "comment free Jerome".
+   - A loop back to the viewer: "have you ever checked your basement?"
+5. **A new place almost every line:**
+   - in the 9.1M Short: an aerial view of the town, a basement, a model town, a magnifying glass, giant stairs, a night sky, a phone
+   - bright colours and full sets, never an empty room
+   - a cut every 2–3 seconds, mostly still or slowly moving shots
+6. **Pace:** about 3.3 words a second, brisk and chatty.
+7. **The narrator is a young boy's voice,** which the 2.4M parody even jokes about ("I've been playing a 12-year-old").
+
+---
+
 ## What this means for us
 
 ### Rules for the writer (BRAIN.md follows these)
 
-1. **Every episode has one huge, visible monster with one physical rule.** Show it in shot 1.
-2. **The first line is the title, read aloud.** "In this town, …" or "If …, … or …".
-3. **Follow the shape above:** rule, mechanic, proof (2–3 funny examples), bond and ritual, escalation, discovery, clever move, warm callback and sting.
-4. **The ritual is the key:** the thing the kid and the family member share must be what causes or solves the danger.
-5. **Endings are warm with a small sting.** The test episode's bleak ending (he knocks and nobody opens) is the wrong tone.
+1. **Any impossible premise works.** Giant things, odd jobs, magic rules, tiny worlds, jokes about the video itself. A monster is one option among many: use one only when the story needs it, and then show it in shot 1.
+2. **The first line is the premise, read aloud:** "In this town, …" or "If …, … or …".
+3. **The shape:**
+   1. the premise
+   2. how life works with it, with 2–3 funny proofs
+   3. a named kid narrator with one family member or friend
+   4. something goes wrong
+   5. the kid discovers the real rule
+   6. a clever move with that rule
+   7. a twist that makes the world bigger, or a warm callback
+   8. a last line to the viewer, with a comment prompt or a small sting
+4. **Funny first, spooky second.** Asides, sound-effect words and a named narrator who has opinions.
+5. **Change place often.** A new place or angle every line, and at least 8 places in a 2-minute story. The camera shows exactly what the line is about.
 6. **Length:**
-   - 300–380 words, 2:00–2:30.
-   - 45–60 shots, one per sentence or half sentence.
+   - 300–450 words, 1:40–2:30, at about 3.3 words a second
+   - 40–60 shots, one per sentence or half sentence
 
-### What the renderer has for these (built 2026-12-14)
+### What the renderer has (2026-12-14)
 
-1. **A giant** (`renderer/web/giant.js`), our own design:
-   - a sculpted pale face with a grin, glossy eyes that follow the camera, eyelids that blink
-   - a bony jointed body with long fingers
-   - looks that change per story: height, skin, eyes, mouth, build, clothes, hat, hair
-   - poses: walk, stomp, freeze, lean, peek, reach, tap, grab, crouch, sit, lie, laugh, point, cover
-   - its face can be put exactly on a spot, such as a window
-2. **Scale cameras:** `giant.face`, `giant.eye`, `giant.faceLow`, `giant.full`, `giant.feet`, `giant.rise`, `giant.hand`, `giant.behind`, `giant.orbit`, `actor.upAtGiant`, `actor.giantBehind`.
-3. **Places:**
-   - `town`: a street, a square with a clock tower and a well, fields, a beach and the sea; day, sunset, night and snow
-   - `bedroom`: a bed, a lamp, and a big window a giant can look in
-4. **Voices:** the giant speaks in a deep, slow voice; there are also kid and grown-up voices.
-5. **Narration pace:** about 2.8 words a second, with short pauses between lines.
-6. **Snow,** plus giant sounds: `stomp`, `tap`, `rumble`, `creak`.
-
-**Still missing,** as `requests.md` lines when a story needs them:
-- more places (a school, a forest, a farm, a harbour)
-- props in a giant's hand
+1. **19 places** (`renderer/places.json`):
+   - living room, kitchen, kid's room, classroom, hallway, basement, shop, office, hospital, attic
+   - street, park, forest, beach, mountain top, farm, outer space, cloud land, cave
+   - plus the old `town`, `bedroom`, `shaft`, `cafe`, `classroom`, `vault` and `outside`
+   - **A story can build a new place** from 89 prefabs and simple parts.
+2. **89 prefabs** (`renderer/prefabs.json`):
+   - furniture and home
+   - school, shop and work
+   - buildings, vehicles and nature
+   - story objects: giant egg, gifts, coins, money, keys, phones, a magnifier, a chest, cakes, a portal, crystals, balloons, a trophy, a crown, animals and more
+3. **The automatic camera:**
+   - you name the subject and the kind of shot
+   - it finds a clear angle and never goes through walls
+4. **A giant** for monster stories, with its own cameras.
+5. **Voices:**
+   - a young-boy narrator (closest free match to the hits; the owner picks the final voice)
+   - a deep giant voice, plus kid and grown-up voices
+6. **The owner's music track** under the voice, gently lowered while someone speaks.

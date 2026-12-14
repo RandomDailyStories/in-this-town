@@ -1,185 +1,178 @@
 # Story ideas
 
-The owner picks from these. The daily writer (`BRAIN.md`) then writes the picked ones in order and marks each one done.
+The owner picks from these. The daily writer (`BRAIN.md`) writes the picked ones in order and marks each one done. Every idea follows `playbook.md`:
+- a playful, impossible premise in the first line
+- a named kid narrator
+- funny proofs
+- something goes wrong
+- the real rule, then a clever move
+- a twist or a warm callback
+- a last line to the viewer
 
-Every idea follows `playbook.md`:
-- one huge giant with one physical rule, on screen in shot 1
-- a kid narrator and one family member who share a small ritual
-- the ritual turns out to be linked to the giant
-- the kid outsmarts the giant with its own rule
-- a warm ending, then one last small sting
-
-**Status:**
-- ✅ can be made with what the renderer has today
-- 🔧 needs a small addition first (named on the line)
+All of them can be made with today's places and objects. Where a story needs a new place, the writer builds it in the episode.
 
 **Picked:** *(none yet)*
 
 ---
 
-### 0. The Humming Giant — already made (test video)
-**In This Town, a GIANT Looks in Every Window at MIDNIGHT**
-- **Rule:** if your eyes are open at midnight, it takes you. (Mr. Hobbs stayed up for a crossword and is now its bookmark.)
-- **Ritual:** grandma hums three notes and I'm asleep before the third.
-- **Turn:** grandma loses her voice, and the giant's face fills my window. Its eyes are red: it hasn't slept in years. It stops at our house first every night to listen.
-- **Clever move:** I hum the three notes, and it falls asleep in the field.
-- **Ending and sting:** I hum for grandma and for "the hill out back". Last night I forgot. At midnight, someone outside hummed three notes. It wasn't grandma.
-- ✅ `episodes/test-the-humming-giant.json`
+### Already made (test videos)
+- **A. Sneeze Town:** *In This Town, Every Time You SNEEZE, You Teleport.* Pepper is illegal, grandpa lives on the moon, and my sister has a cold. (`episodes/test-sneeze-town.json`, 13 places)
+- **B. The Humming Giant:** *In This Town, a GIANT Looks in Every Window at MIDNIGHT.* Grandma's three-note hum. (`episodes/test-the-humming-giant.json`)
 
-### 1. The Copycat Giant ✅
-**In This Town, the GIANT Copies Whatever You Do**
-- **Rule:** it copies the first person it sees each morning, but giant-sized. So you move slowly and carefully. (The mayor sneezed once, and the giant's sneeze blew every roof off Elm Street.)
-- **Ritual:** every morning dad and I play the mirror game at the bathroom mirror.
-- **Turn:** the giant has started tripping and stumbling. Then I see it in the window: it's copying *me*, because my window faces its hill.
-- **Clever move:** I walk it into the sea for a bath, then lie down in the field so it lies down and sleeps.
-- **Ending and sting:** dad and I play the mirror game on the hill now, and it joins in. Yesterday I woke up late, and it was already copying someone else.
+---
 
-### 2. The Sleepwalking Giant ✅
-**If the GIANT Sleepwalks Into Town, Don't Wake It... or It Remembers You**
-- **Rule:** on full-moon nights it sleepwalks through the streets. Whoever wakes it, it remembers forever. (The baker dropped a tray. It still waves at him every morning, from very close.)
-- **Ritual:** I sleepwalk too. Mum never wakes me: she takes my hand and walks me back to bed.
-- **Turn:** tonight it's heading straight for the school, and a dog starts barking.
-- **Clever move:** I do what mum does. I take one of its fingers and walk it gently back to its hill.
-- **Ending and sting:** now mum and I take turns walking the giant home. This morning it was awake, and it waved at my window.
+### 1. The Painting Doors
+**In This Town, Every Painting Is a DOOR 🖼️**
+- **Premise:** you can walk into any painting. (Grandma walked into a beach painting in 1987. She sends postcards.)
+- **Goes wrong:** my little brother walks into a painting of a forest, then a cave, then outer space. Each place is a new set.
+- **Real rule:** you can only come back through a painting of where you started.
+- **Clever move:** I paint our living room, badly, and we squeeze back through it.
+- **Last line:** "Check the painting in your hallway. Is somebody waving?"
+- **Places:** livingRoom, beach, forest, cave, space, kidsRoom.
 
-### 3. The Shadow Giant ✅
-**In This Town, If the GIANT's Shadow Touches You, You Belong to It**
-- **Rule:** every sunset it stands on the hill and its shadow sweeps across town, so everyone stays in the light. (Mr. Cole was slow with his groceries. Now he does its washing.)
-- **Ritual:** mum and I make shadow puppets on my wall every night, always a rabbit.
-- **Turn:** the days are getting shorter, so the shadows are getting longer. Tomorrow its shadow will reach every house.
-- **Clever move:** at sunset I climb the clock tower, so *my* shadow is the longest one in town and touches the giant first. Now it belongs to me.
-- **Ending and sting:** it makes rabbit shadows on the hills for the whole town. This morning my own shadow didn't come home.
+### 2. Copy Machine Town
+**In This Town, the Copy Machine Can Copy PEOPLE 🖨️**
+- **Premise:** I made a copy of me to go to school. Then the copy made a copy.
+- **Proofs:** 47 Leos at breakfast; mum can't find the real one.
+- **Real rule:** copies only do what you were thinking when you pressed the button (I was thinking "no homework").
+- **Clever move:** I press it while thinking "go back in the machine".
+- **Last line:** "If you see a kid in a red cap today… is it me, or number 48?"
+- **Places:** office, kitchen, schoolRoom, street, park.
 
-### 4. The Doorbell Giant ✅
+### 3. The Elevator to Everywhere
+**In This Town, Our School Elevator Goes to ANY Floor You Say 🛗**
+- **Premise:** floor 100 is the moon, floor minus 3 is a cave, floor 12 is a beach.
+- **Goes wrong:** my friend says "floor zero" and the buttons melt.
+- **Twist:** floor zero is wherever *you* are watching from.
+- **Last line:** "Floor zero. Hi. Comment your floor."
+- **Places:** hallway, space, cave, beach, cloudland, mountainTop.
+
+### 4. The Volume Knob
+**In This Town, Everybody Has a VOLUME KNOB on Their Back 🔊**
+- **Premise:** the library is silent because everyone's on 1. Dad snores on 10.
+- **Goes wrong:** my sister turns the whole town to max.
+- **Clever move:** I find the town's knob, on the clock tower.
+- **Last line:** "Turn your volume up. Hear that? That's my sister."
+- **Places:** kidsRoom, street, store, schoolRoom, the old town set.
+
+### 5. Sorry Makes You Shrink
+**In This Town, Every Time You Say SORRY, You Shrink an Inch**
+- **Premise:** everybody here is huge and rude. My mum is 2 inches tall and lives in a teacup.
+- **Real rule:** every "thank you" someone says *to* you grows you an inch.
+- **Clever move:** the whole town thanks her at once.
+- **Sting:** now she's 40 feet tall and still says sorry to the clouds.
+- **Places:** kitchen, street, park, livingRoom.
+
+### 6. Gravity Tuesday
+**In This Town, Gravity Switches OFF Every Tuesday at 3 PM**
+- **Premise:** we tie ourselves to things. (Mr. Pike forgot; he's a satellite now.)
+- **Goes wrong:** this Tuesday it comes early, in the middle of a test.
+- **Clever move:** the whole class floats out together, holding hands, and steers by sneezing. (Or by blowing out birthday candles.)
+- **Last line:** "Is it Tuesday? Hold on to your phone."
+- **Places:** schoolRoom, street, cloudland, space.
+
+### 7. The Lost-and-Found Hill
+**In This Town, Everything You LOSE Ends Up on One Hill**
+- **Premise:** socks, keys, grandpa's teeth, a whole bus.
+- **Goes wrong:** I lose my little brother in the shop.
+- **Real rule:** you can only take something back if you leave something you love.
+- **Clever move:** I leave the hill my old teddy. It finally gets to be found by someone new.
+- **Last line:** "Missing a sock? It's here. Come get it."
+- **Places:** store, mountainTop (as the hill), farm, park.
+
+### 8. The Mayor's Mood
+**In This Town, the WEATHER Is Whatever Mood the Mayor Is In ⛈️**
+- **Premise:** he's grumpy, so it storms. He lost his keys, and it snowed in July.
+- **Clever move:** I make the mayor laugh, and the sun comes out.
+- **Sting:** then his wife said something, and it rained frogs.
+- **Last line:** "If it's raining where you are… someone near you is sad. Go hug them."
+- **Places:** street (storm, then day), office, park.
+
+### 9. Glowing Noses
+**In This Town, Your NOSE Glows When You Lie 🔴**
+- **Premise:** poker night is a light show. The mayor's nose is a lighthouse.
+- **Goes wrong:** dad's nose glows at breakfast, so he's hiding something.
+- **Twist:** it's my surprise birthday party. Everyone glows when they say "nothing's going on".
+- **Last line:** "Tell me one lie in the comments. I'll know."
+- **Places:** kitchen, livingRoom, store, street.
+
+### 10. Ice Cream Rain
+**In This Town, It Rains ICE CREAM Every Friday 🍦**
+- **Premise:** dentists are the richest people here, and everyone carries a bowl.
+- **Goes wrong:** the cloud catches a cold, and it starts raining broccoli.
+- **Clever move:** we make the cloud soup.
+- **Last line:** "What flavour would you want? Comment fast, it's Friday."
+- **Places:** street, park, kitchen, cloudland.
+
+### 11. The Echo That Knows Things
+**In This Town, Your ECHO Answers Back, and It Knows Things You Don't**
+- **Premise:** shout into the cave and it tells you tomorrow's weather. Or your test answers.
+- **Goes wrong:** I ask where my lost dog is, and the echo whispers "behind you".
+- **Twist:** the echo is a kid on the other side of the mountain who has my dog.
+- **Last line:** "Say something in the comments. The echo will answer."
+- **Places:** cave, mountainTop, forest, kidsRoom.
+
+### 12. The Pet Rock
+**In This Town, Every Kid Gets a PET on Their 10th Birthday. I Got a Rock 🪨**
+- **Premise:** my friend got a dragon-sized dog. I got a rock.
+- **Twist:** it grows. It's a baby mountain.
+- **Ending:** it grows into the mountain our town is built on, and it still lets me sit on its nose.
+- **Last line:** "Be nice to your rocks."
+- **Places:** livingRoom, park, farm, mountainTop.
+
+### 13. Rewind
+**In This Town, Dad's TV Remote Can REWIND Real Life ⏪**
+- **Premise:** ten seconds at a time. Broken vases, burnt toast, all undone.
+- **Goes wrong:** I rewind too many times, and now it's last Tuesday forever.
+- **Clever move:** fast-forward, carefully.
+- **Last line:** "You just rewound this video, didn't you?"
+- **Places:** livingRoom, kitchen, street, schoolRoom.
+
+### 14. The Moving Streets
+**In This Town, the STREETS Move Every Night**
+- **Premise:** every morning there's a new map. The school was next to the beach on Monday.
+- **Goes wrong:** our house ends up on top of the mountain.
+- **Real rule:** the streets go wherever the town dreamed about.
+- **Clever move:** the whole town falls asleep thinking about home.
+- **Places:** street, beach, mountainTop, farm, space.
+
+### 15. Bottomless Pockets
+**In This Town, Every POCKET Is Bottomless 👖**
+- **Premise:** dad lost the car in his jacket. Grandma keeps a whole kitchen in her apron.
+- **Goes wrong:** I fall into my own pocket.
+- **Twist:** inside every pocket is a little room, and they're all connected.
+- **Last line:** "Check your pocket. Feel that? That's me."
+- **Places:** street, kitchen, basement, attic, kidsRoom.
+
+### 16. One Big House
+**In This Town, the Whole Town Is ONE Big House 🏠**
+- **Premise:** our family has the kitchen, the mayor lives in the bathroom, the school is the attic.
+- **Goes wrong:** someone locks the front door, and nobody knows who has the key.
+- **Last line:** "Which room would you live in?"
+- **Places:** kitchen, livingRoom, attic, basement, hallway, kidsRoom.
+
+### 17. The Time-Out Corner
+**In This Town, If You're Sent to the CORNER, It Sends You Somewhere Else**
+- **Premise:** the naughty corner is a portal. (My brother has been to the moon twice.)
+- **Goes wrong:** the teacher sends herself.
+- **Clever move:** I behave so badly I get sent after her.
+- **Places:** schoolRoom, kidsRoom, space, forest, beach. Uses the `portal` prefab.
+
+### 18. The Dream Post
+**In This Town, Dreams Are Delivered by POST. Mine Went to the Wrong House 📬**
+- **Premise:** I got grandpa's dream: flying a plane. He got mine: a maths test.
+- **Clever move:** we swap back by sleeping in each other's beds.
+- **Sting:** someone in town got the nightmare, and it's coming back for its owner.
+- **Places:** street, kidsRoom, cloudland, schoolRoom.
+
+### 19. The Doorbell Giant (giant story)
 **In This Town, a GIANT Rings One Doorbell a Year. Whoever Answers Goes With It**
-- **Rule:** every year one doorbell rings the size of a church bell. (The Wilsons answered in their pyjamas. Their house is still in the square, but they're on the moon. Probably.)
-- **Ritual:** dad always opens our door with a silly voice: "Pizza delivery!"
-- **Turn:** this year the bell is ours, and dad is already walking to the door.
-- **Clever move:** I get there first and shout "PIZZA DELIVERY!" The giant laughs so hard it sits down in the square. Nobody had ever joked with it. Everyone just answered and screamed.
-- **Ending and sting:** now it comes for tea every Sunday. Last night the doorbell rang twice.
+- **Ritual:** dad opens the door with "Pizza delivery!"
+- **Clever move:** I get there first and shout it. The giant laughs; nobody had ever joked with it.
+- **Sting:** last night the bell rang twice.
 
-### 5. The Bedtime-Story Giant ✅
-**In This Town, the GIANT Needs a Bedtime Story... or It Eats the Storyteller**
-- **Rule:** every night someone tells it a story through the clock tower. (Mr. Blake told it about taxes.)
-- **Ritual:** mum starts every bedtime story and I finish it.
-- **Turn:** tonight it's my turn, and I'm out of ideas.
-- **Clever move:** I tell a story that never ends: "...to be continued." It can't eat someone who hasn't finished.
-- **Ending and sting:** every night I tell it one more chapter, and the whole town listens from their windows. Last night it told *me* a story, about a boy who ran out of ideas.
-
-### 6. The Quiet Giant ✅
-**In This Town, If You Make a Sound After Dark, the GIANT Hears You**
-- **Rule:** after sunset the whole town goes silent. (Mrs. Park's kettle whistled. Now the kettle lives on the hill, and so does Mrs. Park.)
-- **Ritual:** my big sister can't hear, so we talk in signs. "Goodnight" is two fingers to the heart.
-- **Turn:** my sister doesn't know it's dark yet, and she's laughing out loud in the square.
-- **Clever move:** the giant stops in front of her, and she signs to it. It understands. It was listening for voices because it was lonely, and nobody ever talked *to* it.
-- **Ending and sting:** the whole town learns to sign, and the giant signs "goodnight" back with two huge fingers. Last night it signed something new: "louder."
-
-### 7. The Sea Giant ✅
-**In This Town, Every Wave Is a GIANT Waving. Never Wave Back**
-- **Rule:** it lives under the sea, and if you wave back, it comes out to say hello. (A tourist waved once. The pier is now its toothpick.)
-- **Ritual:** grandpa and I wave to each other through the bus window every morning.
-- **Turn:** grandpa is moving away by boat, and I can't not wave goodbye.
-- **Clever move:** I wave from *inside* the boat. The giant rises up, sees grandpa, and carries the boat safely across the sea.
-- **Ending and sting:** grandpa sent a postcard: "Stop waving. It followed me."
-
-### 8. The Ant-Farm Giant ✅ (uses the underground shaft)
-**In This Town, We Live at the Bottom of a Hole... and a GIANT Is Looking In**
-- **Rule:** never climb to the top floor, because that's where the eye is. (Mr. Shaw climbed up and is now on its windowsill.)
-- **Ritual:** dad and I keep an ant farm by my bed and feed it a crumb every night.
-- **Turn:** a huge crumb falls down the shaft and lands in the square. I look at my ant farm, then up.
-- **Clever move:** we're *its* ant farm. So I do what our ants never could: the whole town spells HI in lanterns on the floor.
-- **Ending and sting:** it writes back in the sky with a flashlight, and now it feeds us better crumbs. Then it tapped on the glass.
-
-### 9. The Clock-Tower Heartbeat ✅
-**In This Town, the Clock Ticks With a GIANT's Heartbeat. If It Stops, RUN**
-- **Rule:** a giant sleeps under the hill, and the clock tower ticks with its heart. (The clockmaker oiled it once. It ticked so fast that everyone was late for a week.)
-- **Ritual:** every night dad and I wind his old pocket watch together: "tick... tock... night."
-- **Turn:** the clock is slowing down. The giant is cold under the snow.
-- **Clever move:** I make the whole town light fires and lay blankets on the hill, like dad's hand around his watch.
-- **Ending and sting:** the clock ticks steady again. Last night it started ticking faster, the way a heart does when something wakes up happy.
-
-### 10. The Hiccup Giant ✅
-**If the GIANT Gets the Hiccups, We Have to SCARE It... or It Hiccups Our Houses Away**
-- **Rule:** each hiccup is a gust of wind. (Last spring a hiccup moved the school two streets over.)
-- **Ritual:** grandpa cures my hiccups with the worst "BOO!" in the world.
-- **Turn:** nothing scares a giant. The whole town shouts "boo" and it just hiccups harder.
-- **Clever move:** grandpa's other cure: drink water upside down. I talk it into drinking from the sea standing on its head.
-- **Ending and sting:** it worked. Now it has the giggles.
-
-### 11. The Letter-Reading Giant ✅
-**In This Town, a GIANT Reads Every Letter. If It Likes Yours, It Keeps YOU**
-- **Rule:** so everyone writes very boring letters. (Mr. Finch wrote a poem. He lives in its pocket now and reads it poems.)
-- **Ritual:** dad and I leave each other notes in the bread box.
-- **Turn:** I write grandma a letter that's too good, and it's already in the post.
-- **Clever move:** I write a second letter, to the giant itself. Nobody ever had. It keeps the letter instead of me.
-- **Ending and sting:** we're pen pals now. Its last letter ends: "See you soon. I'm coming to visit."
-
-### 12. The Birthday Giant 🔧 (a cake)
-**In This Town, If the GIANT Doesn't Get a Birthday Present, It TAKES One**
-- **Rule:** one year we forgot, and it took the school, with the teachers still inside.
-- **Ritual:** mum and I blow out my one candle together.
-- **Turn:** it shares my birthday, and in all these years nobody has ever sung to it.
-- **Clever move:** I get the whole town to sing.
-- **Ending and sting:** next year it came back with its friends.
-
-### 13. The Sun-Keeper Giant 🔧 (a glowing sun in its hand)
-**In This Town, Winter Lasts Until the GIANT Gives Back the Sun**
-- **Rule:** every December it puts the sun in its pocket. (Our snowmen are older than the mayor.)
-- **Ritual:** mum and I sing the sunshine song to my night-light.
-- **Turn:** it's afraid of the dark too, so it never gives the sun back.
-- **Clever move:** I trade it my night-light for the sun.
-- **Ending and sting:** spring comes, and the hill glows at night. Last night my night-light was gone, and morning didn't come.
-
-### 14. Lies Make You Taller 🔧 (the giant changing size)
-**In This Town, Every Lie Makes You Taller. The GIANT Told a LOT of Them**
-- **Rule:** one lie, one inch. (Mr. Burns lied about his age and now ducks under doorways.)
-- **Ritual:** my sister and I mark our height on the door frame every birthday.
-- **Turn:** the giant has grandpa's old hat, and the marks on our door stop at grandpa.
-- **Clever move:** the truth makes you smaller. I ask it questions until it tells the truth, one inch at a time.
-- **Ending and sting:** grandpa is home. Then the mayor promised there'd never be another giant, and grew an inch.
-
-### 15. The Baby Giant 🔧 (a baby look: round head, big eyes)
-**In This Town, the GIANT Is Only a BABY... and Its Mum Is Coming**
-- **Rule:** we babysit it. If it cries, the windows break.
-- **Ritual:** I play peekaboo with my baby brother.
-- **Turn:** its mum arrives, and she thinks we stole her baby.
-- **Clever move:** I play peekaboo with the mum.
-- **Ending and sting:** they left happy. "Its mum was so big, she thought WE were the toys."
-
-### 16. The Eye in the Well 🔧 (a well you can see down)
-**If a GIANT Eye Looks Up From the Well, DON'T BLINK**
-- **Rule:** whoever blinks first does what the other says.
-- **Ritual:** dad and I have a staring contest every night; the loser does the dishes.
-- **Turn:** the town is built on its face. The well is its eye, and the hills are its knees.
-- **Clever move:** I out-stare it and tell it to go back to sleep.
-- **Ending and sting:** this morning a second well appeared on the other side of the square.
-
-### 17. The Toy-Town Giant 🔧 (the giant lifting a house)
-**In This Town, We're a GIANT's Toys. Every Night It Moves One House**
-- **Ritual:** my brother and I have a toy town too.
-- **Turn:** it's moving our house next to the bakery, its favourite.
-- **Clever move:** I leave a note on our roof: "please put us back".
-- **Ending and sting:** it did, but our house faces the other way, and there's an eye in the window. It plays with us like we play with ours.
-
-### 18. The Umbrella Giant 🔧 (rain and an umbrella)
-**In This Town, It Never Rains, Because a GIANT Holds an Umbrella Over Us**
-- **Ritual:** grandpa tilts his umbrella over me and gets soaked himself.
-- **Turn:** the giant has been doing the same, and now it's sick.
-- **Clever move:** the town makes it a raincoat out of every curtain we own.
-- **Ending and sting:** then we saw what the umbrella was hiding us from.
-
-### 19. The Snowman Giant 🔧 (snowmen)
-**In This Town, Never Build a Snowman Taller Than You... the GIANT Takes It as a Challenge**
-- **Rule:** it builds a bigger one on top of your house.
-- **Ritual:** dad and I build a tiny snowman wearing dad's hat.
-- **Turn:** it's lonely. The snowmen are its only friends, and they melt every spring.
-- **Clever move:** the whole town builds it a friend its own size.
-- **Ending and sting:** the snow giant blinked.
-
-### 20. The Scarecrow Giant 🔧 (apple trees)
-**In This Town, a GIANT Guards the Orchard. Steal One Apple and It Takes One STEP**
-- **Rule:** each stolen apple brings it one step closer to town. (It's 12 steps closer than in grandpa's day.)
-- **Ritual:** grandpa and I share one apple every Sunday, cut in half.
-- **Turn:** something keeps stealing, and the giant is at the edge of town.
-- **Clever move:** giving something back makes it step back. The town gives back.
-- **Ending and sting:** tonight one apple is missing.
+### 20. The Sleepwalking Giant (giant story)
+**If the GIANT Sleepwalks Into Town, Don't Wake It... or It Remembers You**
+- **Ritual:** mum walks me back to bed by the hand when I sleepwalk.
+- **Clever move:** I walk the giant home by one finger.
+- **Sting:** this morning it was awake, and it waved at my window.

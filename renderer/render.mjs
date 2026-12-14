@@ -19,10 +19,13 @@ import puppeteer from 'puppeteer-core';
 import * as A from './audio.mjs';
 import { speak, transcribeWords, alignWords } from './voice.mjs';
 import { ROOT, FFMPEG, CHROME, FONT_FILES } from './platform.mjs';
+import { spawnSync } from 'node:child_process';
 
 const HERE = path.join(ROOT, 'renderer');
 const CATALOG = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8'));
 const DEFAULTS = CATALOG.defaults;
+const PREFABS = JSON.parse(fs.readFileSync(path.join(HERE, 'prefabs.json'), 'utf8'));
+const PLACES = JSON.parse(fs.readFileSync(path.join(HERE, 'places.json'), 'utf8'));
 
 // ---------- arguments ----------
 const argv = process.argv.slice(2);
@@ -116,6 +119,28 @@ const SFX = {
   ...A.SFX,
 };
 
+// ---------- a music file (mp3/wav...) looped to the video's length ----------
+// Licensed tracks live in music/, which is kept out of the public repo. Missing file: the piano instead.
+function musicFromFile(cfg, sec) {
+  const file = path.resolve(ROOT, cfg.file);
+  if (!fs.existsSync(file)) { log(`   ! music file ${cfg.file} not found: using the piano`); return null; }
+  const r = spawnSync(FFMPEG, ['-loglevel', 'error', '-i', file, '-ac', '1', '-ar', String(SR), '-f', 'f32le', 'pipe:1'], { maxBuffer: 1 << 29 });
+  if (r.status !== 0) throw new Error(`could not read ${cfg.file}: ${r.stderr}`);
+  const b = r.stdout, src = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  const start = Math.round((cfg.start ?? 0) * SR), n = Math.ceil(sec * SR), out = new Float32Array(n), xf = Math.round(1.5 * SR);
+  const loopEnd = src.length - xf, loopLen = loopEnd - start;
+  for (let i = 0; i < n; i++) {
+    const k = i % loopLen, j = start + k;
+    let v = src[j];
+    if (i >= loopLen && k < xf) { const t = k / xf; v = v * t + src[loopEnd + k] * (1 - t); } // crossfade at each loop
+    out[i] = v;
+  }
+  const fi = Math.round(0.4 * SR), fo = Math.round(1.8 * SR);
+  for (let i = 0; i < fi && i < n; i++) out[i] *= i / fi;
+  for (let i = 0; i < fo && i < n; i++) out[n - 1 - i] *= i / fo;
+  return out;
+}
+
 // ---------- 1. voice, exact word times, shot times, the sound track ----------
 async function prepare(ep, wavFile) {
   const SPK = DEFAULTS.speakers ?? {};
@@ -159,10 +184,11 @@ async function prepare(ep, wavFile) {
     if (!SFX[e.name]) throw new Error(`unknown sound effect "${e.name}"`);
     A.addAt(fx, SFX[e.name](), sh.start + (e.at ?? 0), e.gain ?? 0.6);
   }
-  const musCfg = ep.music ?? DEFAULTS.music;
-  const mus = A.music(total, musCfg);
+  let musCfg = ep.music ?? DEFAULTS.music;
+  let mus = musCfg.file ? musicFromFile(musCfg, total) : null;
+  if (!mus) { musCfg = musCfg.file ? (musCfg.fallback ?? DEFAULTS.pianoMusic) : musCfg; mus = A.music(total, musCfg); }
   for (let i = 0; i < mus.length; i++) mus[i] *= musCfg.gain ?? 0.8;
-  A.writeWav(wavFile, A.mix(vo, fx, mus));
+  A.writeWav(wavFile, A.mix(vo, fx, mus, musCfg.duck ?? 0.65));
   return ep;
 }
 
@@ -199,7 +225,7 @@ async function openPage(ep, W, H) {
   await page.waitForFunction(() => window.ready || window.loadError, { timeout: 60000 });
   const err = await page.evaluate(() => window.loadError);
   if (err) throw new Error(err);
-  const info = await page.evaluate((e, o) => window.setup(e, o), ep, { width: W, height: H, presets: CATALOG.presets });
+  const info = await page.evaluate((e, o) => window.setup(e, o), ep, { width: W, height: H, presets: CATALOG.presets, prefabs: PREFABS, places: PLACES });
   log(`   graphics: ${info.renderer}`);
   return {
     async grab(time) {

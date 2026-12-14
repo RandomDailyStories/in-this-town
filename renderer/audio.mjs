@@ -164,13 +164,13 @@ function plucked(out, sec, { bpm, prog }) {
 }
 
 // Mix voice + effects + music; music ducks under the voice.
-export function mix(voice, sfx, mus) {
+export function mix(voice, sfx, mus, duckAmount = 0.65) {
   const out = new Float32Array(voice.length);
   const rel = Math.exp(-1 / (0.18 * SR));
   let env = 0;
   for (let i = 0; i < out.length; i++) {
     env = Math.max(Math.abs(voice[i]), env * rel);
-    const duck = 1 - 0.65 * clamp(env * 4);
+    const duck = 1 - duckAmount * clamp(env * 4);
     out[i] = voice[i] + sfx[i] + mus[i] * duck;
   }
   return normalize(out, 0.95);

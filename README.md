@@ -8,8 +8,10 @@ Short story videos in a blocky 3D style ("In this town, nobody has ever been out
 | Part | What it does |
 |---|---|
 | `episodes/*.json` | One episode each: cast, shots (set, narrator line, camera, actors, props, sounds). `status`: `draft`, `ready` or `test` (never published). |
-| `renderer/` | `render.mjs` makes the voice (Kokoro) and the word times (Whisper), then has Chrome draw every frame (`web/engine.js`, `web/kit.js`, `web/sets.js`), with the sentence on top and the spoken word big and yellow in the middle. |
-| `renderer/catalog.json` | Everything an episode can use: 5 sets, places, camera presets, poses, faces, props, sounds. |
+| `renderer/` | `render.mjs` makes the voice (Kokoro) and the word times (Whisper), mixes in the music, then has Chrome draw every frame (`web/engine.js` with the automatic camera, `web/places.js`, `web/parts.js`, `web/kit.js` characters, `web/giant.js`, the older `web/sets.js`), with the sentence on top and the spoken word big and yellow in the middle. |
+| `renderer/catalog.json` | Poses, faces, voices, sounds, camera shots, moods, the giant, the older sets and presets. |
+| `renderer/places.json`, `renderer/prefabs.json` | 19 ready places (with spots and views) and 89 objects, all built from simple parts. An episode can add its own. |
+| `music/` | The music track. Not in the repo, because it is licensed music; without it the renderer plays a generated piano. |
 | `ci/validate.mjs` | Checks episodes against the catalog. |
 | `ci/plan.mjs`, `.github/workflows/render.yml` | The cloud render. One job makes the voice, then up to 20 machines draw about 8 seconds of video each, then one job glues the pieces. A one-minute video takes about 10–15 minutes. |
 | `ci/publish.mjs`, `.github/workflows/factory.yml` | Schedules finished videos on YouTube (and TikTok) through Zernio, one per free slot in `automation.json`, and records them in `ledger.json`. |
